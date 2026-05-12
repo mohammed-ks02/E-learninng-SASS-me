@@ -1,0 +1,48 @@
+<lib-entity-drawer
+  [open]="open()"
+  [eyebrow]="eyebrow()"
+  [title]="title()"
+  [summary]="summary()"
+  [statusLabel]="statusLabel()"
+  [statusTone]="statusTone()"
+  [facts]="facts()"
+  closeLabel="Close audit side panel"
+  (closed)="requestClose()"
+>
+  <div libEntityDrawerBody class="audit-side-panel">
+    @if (noticeTitle() || noticeBody()) {
+      <lib-panel-state-notice
+        [title]="noticeTitle() || 'Audit note'"
+        [body]="noticeBody()"
+        [tone]="noticeTone()"
+      />
+    }
+
+    <div class="payload-grid">
+      @for (payload of payloads(); track payload.title) {
+        <lib-json-viewer
+          [title]="payload.title"
+          [value]="payload.value"
+          [emptyLabel]="payload.emptyLabel ?? 'No payload captured.'"
+          [collapsedLines]="payload.collapsedLines ?? 14"
+        />
+      }
+    </div>
+
+    <ng-content select="[libAuditSidePanelExtra]"></ng-content>
+  </div>
+
+  <div libEntityDrawerFooter class="audit-actions">
+    @if (secondaryActionLabel()) {
+      <button type="button" class="ghost-button" (click)="requestSecondaryAction()">
+        {{ secondaryActionLabel() }}
+      </button>
+    }
+
+    @if (primaryActionLabel()) {
+      <button type="button" class="primary-button" (click)="requestPrimaryAction()">
+        {{ primaryActionLabel() }}
+      </button>
+    }
+  </div>
+</lib-entity-drawer>

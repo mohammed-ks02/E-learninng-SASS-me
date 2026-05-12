@@ -1,0 +1,155 @@
+<section class="notifications-page">
+  <section class="control-strip">
+    <div class="queue-summary">
+      <lib-status-badge
+        [label]="visibleUnread() + ' visible unread'"
+        [tone]="visibleUnread() > 0 ? 'warning' : 'neutral'"
+      ></lib-status-badge>
+      @if (vm().showsTenantWideNotifications) {
+        <lib-status-badge
+          label="Tenant-wide feed"
+          tone="accent"
+        ></lib-status-badge>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="primary-button"
+      [disabled]="vm().notificationActionState.status === 'submitting'"
+      (click)="markAllRead()"
+    >
+      {{
+        vm().showsTenantWideNotifications
+          ? 'Mark my notifications read'
+          : 'Mark all read'
+      }}
+    </button>
+  </section>
+
+  @if (vm().showsTenantWideNotifications) {
+    <lib-panel-state-notice
+      title="Tenant visibility"
+      body="This queue includes tenant notifications visible to school leadership. Mark-read actions still apply only to notifications assigned to the current session."
+      tone="accent"
+    ></lib-panel-state-notice>
+  }
+
+  @if (vm().actionNotice) {
+    <lib-panel-state-notice
+      title="Notification state updated"
+      [body]="vm().actionNotice"
+      tone="success"
+    ></lib-panel-state-notice>
+  }
+
+  @if (vm().notificationActionState.message) {
+    <lib-panel-state-notice
+      title="Notification action failed"
+      [body]="vm().notificationActionState.message"
+      tone="danger"
+    ></lib-panel-state-notice>
+  }
+
+  <lib-surface-panel
+    eyebrow="comm-service / notifications"
+    title="Notifications"
+    summary="Paginated notification review for operational alerts, message activity, and workflow events. This full-page queue stays separate from small shell widgets."
+    badge="Queue"
+  >
+    <div class="table-state-stack">
+      @if (
+        vm().notificationsState.status !== 'ready' ||
+        (vm().notificationsState.page?.content?.length ?? 0) === 0
+      ) {
+        <lib-panel-state-notice
+          [title]="noticeTitle()"
+          [body]="vm().notificationsState.message"
+          [tone]="noticeTone()"
+        ></lib-panel-state-notice>
+      }
+
+      @if ((vm().notificationsState.page?.content?.length ?? 0) > 0) {
+        <div class="table-shell">
+          <table>
+            <thead>
+              <tr>
+                <th>Notification</th>
+                <th>Status</th>
+                <th class="actions-head">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (
+                notification of vm().notificationsState.page?.content ?? [];
+                track notification.id
+              ) {
+                <tr>
+                  <td>
+                    <span class="cell-value">{{ notification.title }}</span>
+                    @if (notification.body) {
+                      <small>{{ notification.body }}</small>
+                    }
+                    <small>
+                      {{ typeLabel(notification) }} | Created
+                      {{ createdAtLabel(notification) }}
+                    </small>
+                    <small>
+                      Recipient {{ compactId(notification.recipientId) }}
+                      @if (notification.entityType || notification.entityId) {
+                        | {{ notification.entityType ?? 'Entity' }}
+                        {{ compactId(notification.entityId) }}
+                      }
+                    </small>
+                  </td>
+                  <td>
+                    <lib-notification-read-badge
+                      [notification]="notification"
+                    ></lib-notification-read-badge>
+                    <small>
+                      @if (notification.readAt) {
+                        Read {{ readAtLabel(notification) }}
+                      } @else {
+                        Waiting for recipient acknowledgement
+                      }
+                    </small>
+                  </td>
+                  <td class="actions-cell">
+                    @if (canMarkRead(notification)) {
+                      <button
+                        type="button"
+                        class="primary-inline-button"
+                        [disabled]="vm().notificationActionState.status === 'submitting'"
+                        (click)="markRead(notification)"
+                      >
+                        Mark read
+                      </button>
+                    } @else {
+                      <small class="action-note">
+                        @if (notification.recipientId === vm().actorId) {
+                          Already read
+                        } @else {
+                          Recipient-owned
+                        }
+                      </small>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <lib-pagination-controls
+        [page]="vm().notificationsState.page?.page ?? 0"
+        [size]="vm().notificationsState.page?.size ?? 0"
+        [totalElements]="vm().notificationsState.page?.totalElements ?? 0"
+        [totalPages]="vm().notificationsState.page?.totalPages ?? 0"
+        [disabled]="vm().notificationsState.status === 'loading'"
+        (pageChange)="requestPage($event)"
+      ></lib-pagination-controls>
+    </div>
+  </lib-surface-panel>
+</section>

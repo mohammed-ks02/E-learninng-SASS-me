@@ -1,0 +1,62 @@
+<form class="resource-form" [formGroup]="form" (ngSubmit)="submit()">
+  @if (errorMessage()) {
+    <lib-panel-state-notice
+      title="Approval failed"
+      [body]="errorMessage()"
+      tone="danger"
+    ></lib-panel-state-notice>
+  }
+
+  <p class="form-copy">
+    Approval can proceed with optional SIS fields only when they are available.
+    Leave values blank if the student record can be created without them.
+  </p>
+
+  <label class="field-group">
+    <span>Keycloak user ID</span>
+    <input
+      type="text"
+      formControlName="keycloakUserId"
+      maxlength="100"
+      placeholder="Optional user account id"
+    />
+    @if (controlInvalid('keycloakUserId')) {
+      <small>Keycloak user ID must stay within 100 characters.</small>
+    }
+  </label>
+
+  <label class="field-group">
+    <span>Class group ID</span>
+    <input
+      type="text"
+      formControlName="classGroupId"
+      maxlength="26"
+      placeholder="Optional class group reference"
+    />
+    @if (controlInvalid('classGroupId')) {
+      <small>Class group ID must stay within 26 characters.</small>
+    }
+  </label>
+
+  <label class="field-group">
+    <span>Medical notes</span>
+    <textarea
+      formControlName="medicalNotes"
+      rows="5"
+      maxlength="2000"
+      placeholder="Optional notes carried into the student record"
+    ></textarea>
+    @if (controlInvalid('medicalNotes')) {
+      <small>Medical notes must stay within 2000 characters.</small>
+    }
+  </label>
+
+  <div class="form-actions">
+    <button type="button" class="secondary-button" (click)="cancel()">
+      Cancel
+    </button>
+    <button type="submit" class="primary-button" [disabled]="submitting()">
+      {{ submitting() ? 'Approving...' : 'Approve admission' }}
+    </button>
+  </div>
+</form>

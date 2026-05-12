@@ -1,0 +1,98 @@
+<div class="table-shell">
+  <div class="table-scroll" role="region" [attr.aria-label]="caption()">
+    <table>
+      <caption>{{ caption() }}</caption>
+
+      <thead>
+        <tr>
+          @for (column of columns(); track column.id) {
+            <th
+              scope="col"
+              [class]="columnClass(column)"
+              [style.width]="column.width ?? null"
+            >
+              {{ column.label }}
+            </th>
+          }
+
+          @if (hasActions()) {
+            <th scope="col" class="align-end actions-head">
+              {{ actionColumnLabel() }}
+            </th>
+          }
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (row of rows(); track row.id) {
+          <tr [ngClass]="rowClass(row)">
+            @for (cell of row.cells; track $index) {
+              @if (isHeaderColumn($index)) {
+                <th scope="row" [class]="columnClass(columns()[$index]!)">
+                  <div class="cell-stack">
+                    @if (cell.badge) {
+                      <lib-status-badge
+                        [label]="cell.badge.label"
+                        [tone]="cell.badge.tone ?? 'neutral'"
+                        [size]="cell.badge.size ?? 'compact'"
+                        [dotVisible]="cell.badge.dotVisible ?? true"
+                      />
+                    }
+
+                    <span
+                      class="cell-value"
+                      [ngClass]="cellValueClasses(cell)"
+                      [attr.aria-label]="cell.ariaLabel ?? null"
+                    >
+                      {{ cell.value }}
+                    </span>
+
+                    @if (cell.detail) {
+                      <small class="cell-detail">{{ cell.detail }}</small>
+                    }
+                  </div>
+                </th>
+              } @else {
+                <td [class]="columnClass(columns()[$index]!)">
+                  <div class="cell-stack">
+                    @if (cell.badge) {
+                      <lib-status-badge
+                        [label]="cell.badge.label"
+                        [tone]="cell.badge.tone ?? 'neutral'"
+                        [size]="cell.badge.size ?? 'compact'"
+                        [dotVisible]="cell.badge.dotVisible ?? true"
+                      />
+                    }
+
+                    <span
+                      class="cell-value"
+                      [ngClass]="cellValueClasses(cell)"
+                      [attr.aria-label]="cell.ariaLabel ?? null"
+                    >
+                      {{ cell.value }}
+                    </span>
+
+                    @if (cell.detail) {
+                      <small class="cell-detail">{{ cell.detail }}</small>
+                    }
+                  </div>
+                </td>
+              }
+            }
+
+            @if (hasActions()) {
+              <td class="align-end actions-cell">
+                <div class="actions-stack" [attr.aria-label]="actionsAriaLabel()">
+                  <ng-container
+                    [ngTemplateOutlet]="rowActions()?.templateRef ?? null"
+                    [ngTemplateOutletContext]="{ $implicit: row }"
+                  />
+                </div>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

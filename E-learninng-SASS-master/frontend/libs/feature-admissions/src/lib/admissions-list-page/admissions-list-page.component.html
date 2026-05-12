@@ -1,0 +1,116 @@
+<section class="list-page">
+  <section class="control-strip">
+    <div class="control-copy">
+      <p class="eyebrow">Admissions queue</p>
+      <h2>Review queue</h2>
+      <p>
+        Filter and sort the tenant-scoped SIS admissions queue before opening one
+        record for detail review and workflow actions.
+      </p>
+    </div>
+
+    <div class="control-actions">
+      <label class="context-field">
+        <span>Status</span>
+        <select [value]="vm().query.status" (change)="changeStatus($event)">
+          @for (option of statusOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="context-field">
+        <span>Sort</span>
+        <select [value]="vm().query.sort" (change)="changeSort($event)">
+          @for (option of sortOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="resetDisabled()"
+        (click)="resetFilters()"
+      >
+        Reset filters
+      </button>
+    </div>
+  </section>
+
+  <lib-surface-panel
+    eyebrow="SIS admissions"
+    title="Admissions queue"
+    [summary]="filteredCountLabel() + ' returned by the current filter and sort order.'"
+    badge="List + detail"
+  >
+    <div class="table-state-stack">
+      @if (vm().listState.status !== 'ready' || rows().length === 0) {
+        <lib-panel-state-notice
+          [title]="noticeTitle()"
+          [body]="vm().listState.message"
+          [tone]="noticeTone()"
+        ></lib-panel-state-notice>
+      }
+
+      @if (rows().length > 0) {
+        <div class="table-shell">
+          <table>
+            <thead>
+              <tr>
+                <th>Candidate</th>
+                <th>Submitted</th>
+                <th>Status</th>
+                <th>Review</th>
+                <th class="actions-head">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (admission of rows(); track admission.id) {
+                <tr>
+                  <td>
+                    <span class="cell-value">{{ candidateName(admission) }}</span>
+                    <small>{{ candidateMeta(admission) }}</small>
+                  </td>
+                  <td>
+                    <span class="cell-value">{{ submittedLabel(admission) }}</span>
+                    <small>Created {{ formatDateTime(admission.createdAt) }}</small>
+                  </td>
+                  <td>
+                    <lib-admission-status-badge
+                      [status]="admission.status"
+                    ></lib-admission-status-badge>
+                  </td>
+                  <td>
+                    <span class="cell-value">{{ reviewLabel(admission) }}</span>
+                    <small>{{ reviewMeta(admission) }}</small>
+                  </td>
+                  <td class="actions-cell">
+                    <button
+                      type="button"
+                      class="open-button"
+                      (click)="openAdmission(admission.id)"
+                    >
+                      Open record
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <lib-pagination-controls
+        [page]="vm().listState.page?.page ?? 0"
+        [size]="vm().listState.page?.size ?? 0"
+        [totalElements]="vm().listState.page?.totalElements ?? 0"
+        [totalPages]="vm().listState.page?.totalPages ?? 0"
+        [disabled]="vm().listState.status === 'loading'"
+        (pageChange)="requestPage($event)"
+      ></lib-pagination-controls>
+    </div>
+  </lib-surface-panel>
+</section>

@@ -1,0 +1,197 @@
+<section class="invoice-detail-page">
+  <section class="detail-toolbar">
+    <button type="button" class="ghost-button" (click)="back()">
+      Back to invoices
+    </button>
+
+    <div class="toolbar-actions">
+      @if (selectedInvoice(); as invoice) {
+        <lib-invoice-status-badge [status]="invoice.status"></lib-invoice-status-badge>
+      }
+
+      @if (vm().canRecordPayments) {
+        <button
+          type="button"
+          class="primary-button"
+          (click)="openPaymentDrawer()"
+        >
+          Record payment
+        </button>
+      }
+    </div>
+  </section>
+
+  @if (vm().actionNotice) {
+    <lib-panel-state-notice
+      title="Finance workflow updated"
+      [body]="vm().actionNotice"
+      tone="success"
+    ></lib-panel-state-notice>
+  }
+
+  <lib-surface-panel
+    eyebrow="finance-service / invoice detail"
+    title="Invoice detail"
+    summary="Invoice totals, student references, and collection status remain in one place so payment capture and follow-up stay anchored to the same backend record."
+    badge="Detail"
+  >
+    <div class="detail-stack">
+      @if (vm().invoiceState.status !== 'ready') {
+        <lib-panel-state-notice
+          [title]="invoiceNoticeTitle()"
+          [body]="vm().invoiceState.message"
+          [tone]="invoiceNoticeTone()"
+        ></lib-panel-state-notice>
+      }
+
+      @if (selectedInvoice(); as invoice) {
+        <dl class="detail-grid">
+          <div class="detail-item">
+            <dt>Invoice</dt>
+            <dd>{{ compactId(invoice.id) }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Student</dt>
+            <dd>{{ compactId(invoice.studentId) }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Parent</dt>
+            <dd>{{ compactId(invoice.parentId) }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Fee plan</dt>
+            <dd>{{ compactId(invoice.feePlanId) }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Amount</dt>
+            <dd>{{ amountLabel(invoice.amount, invoice.currency) }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Total paid</dt>
+            <dd>{{ amountLabel(invoice.totalPaid, invoice.currency) }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Outstanding</dt>
+            <dd>{{ amountLabel(invoice.outstandingAmount, invoice.currency) }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Due date</dt>
+            <dd>{{ dueDateLabel(invoice.dueDate) }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Issued at</dt>
+            <dd>{{ issuedAtLabel(invoice.issuedAt) }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Updated</dt>
+            <dd>{{ issuedAtLabel(invoice.updatedAt) }}</dd>
+          </div>
+        </dl>
+
+        @if (!vm().selectedInvoicePayable) {
+          <lib-panel-state-notice
+            title="Payment capture unavailable"
+            body="This invoice is no longer payable from the back-office because it is settled or not in a payable backend status."
+            tone="neutral"
+          ></lib-panel-state-notice>
+        }
+      }
+    </div>
+  </lib-surface-panel>
+
+  <lib-surface-panel
+    eyebrow="finance-service / invoice payments"
+    title="Payments"
+    summary="All recorded collections remain nested under the selected invoice so the finance workflow never detaches payments from the parent billing record."
+    badge="Invoice scoped"
+  >
+    <div class="detail-stack">
+      @if (
+        vm().paymentsState.status !== 'ready' ||
+        (vm().paymentsState.page?.content?.length ?? 0) === 0
+      ) {
+        <lib-panel-state-notice
+          [title]="paymentsNoticeTitle()"
+          [body]="vm().paymentsState.message"
+          [tone]="paymentsNoticeTone()"
+        ></lib-panel-state-notice>
+      }
+
+      @if ((vm().paymentsState.page?.content?.length ?? 0) > 0) {
+        <div class="table-shell">
+          <table>
+            <thead>
+              <tr>
+                <th>Payment</th>
+                <th>Method</th>
+                <th>Receipt</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (payment of vm().paymentsState.page?.content ?? []; track payment.id) {
+                <tr>
+                  <td>
+                    <span class="cell-value">
+                      {{ amountLabel(payment.amount, payment.currency) }}
+                    </span>
+                    <small>Paid {{ issuedAtLabel(payment.paidAt) }}</small>
+                    <small>
+                      @if (payment.reference) {
+                        {{ payment.reference }}
+                      } @else {
+                        No external reference
+                      }
+                    </small>
+                  </td>
+                  <td>
+                    <span class="cell-value">{{ paymentMethodLabel(payment) }}</span>
+                    <small>Recorded by {{ compactId(payment.recordedBy) }}</small>
+                    <small>Created {{ issuedAtLabel(payment.createdAt) }}</small>
+                  </td>
+                  <td>
+                    <lib-status-badge
+                      [label]="paymentReceiptLabel(payment)"
+                      [tone]="paymentReceiptTone(payment)"
+                    ></lib-status-badge>
+                    <small>
+                      @if (payment.receiptGeneratedAt) {
+                        Ready {{ issuedAtLabel(payment.receiptGeneratedAt) }}
+                      } @else {
+                        Receipt generation is still queued.
+                      }
+                    </small>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <lib-pagination-controls
+        [page]="vm().paymentsState.page?.page ?? 0"
+        [size]="vm().paymentsState.page?.size ?? 0"
+        [totalElements]="vm().paymentsState.page?.totalElements ?? 0"
+        [totalPages]="vm().paymentsState.page?.totalPages ?? 0"
+        [disabled]="vm().paymentsState.status === 'loading'"
+        (pageChange)="requestPaymentsPage($event)"
+      ></lib-pagination-controls>
+    </div>
+  </lib-surface-panel>
+
+  <lib-drawer-panel
+    [open]="paymentDrawerOpen()"
+    title="Record payment"
+    summary="Record one invoice-scoped payment without waiting for async receipt generation to finish."
+    (closed)="closePaymentDrawer()"
+  >
+    <lib-record-payment-form
+      [invoice]="selectedInvoice()"
+      [submitting]="vm().recordPaymentState.status === 'submitting'"
+      [errorMessage]="vm().recordPaymentState.message"
+      (submitted)="recordPayment($event)"
+      (cancelRequested)="closePaymentDrawer()"
+    ></lib-record-payment-form>
+  </lib-drawer-panel>
+</section>

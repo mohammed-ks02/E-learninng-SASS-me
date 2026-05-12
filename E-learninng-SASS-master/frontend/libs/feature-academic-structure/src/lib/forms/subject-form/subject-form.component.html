@@ -1,0 +1,42 @@
+<form class="resource-form" [formGroup]="form" (ngSubmit)="submit()">
+  @if (errorMessage()) {
+    <lib-panel-state-notice
+      title="Create request failed"
+      [body]="errorMessage()"
+      tone="danger"
+    ></lib-panel-state-notice>
+  }
+
+  <label class="field-group">
+    <span>Subject name</span>
+    <input type="text" formControlName="name" maxlength="200" placeholder="Mathematics" />
+    @if (controlInvalid('name')) {
+      <small>Subject name is required and must stay within 200 characters.</small>
+    }
+  </label>
+
+  <label class="field-group">
+    <span>Code</span>
+    <input type="text" formControlName="code" maxlength="20" placeholder="MATH" />
+    @if (controlInvalid('code')) {
+      <small>Code must stay within 20 characters.</small>
+    }
+  </label>
+
+  <label class="field-group">
+    <span>Coefficient</span>
+    <input type="number" min="0.01" step="0.01" formControlName="coefficient" />
+    @if (coefficientInvalid()) {
+      <small>Coefficient must be a positive number.</small>
+    }
+  </label>
+
+  <div class="form-actions">
+    <button type="button" class="secondary-button" (click)="cancel()">
+      Cancel
+    </button>
+    <button type="submit" class="primary-button" [disabled]="submitting()">
+      {{ submitting() ? 'Creating...' : 'Create subject' }}
+    </button>
+  </div>
+</form>

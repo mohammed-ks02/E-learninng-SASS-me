@@ -1,0 +1,8 @@
+Au caractère Ligne:1 : 241
++ ... rl -TimeoutSec 5; Write-Output "$url = $($_.Exception.Message)" } } }
++                                                                      ~
+Le bloc Catch ou Finally manque dans l’instruction Try.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordEx 
+   ception
+    + FullyQualifiedErrorId : MissingCatchOrFinally
+ 

@@ -1,0 +1,146 @@
+:host {
+  display: block;
+}
+
+.grade-entry-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.page-actions,
+.editor-actions,
+.secondary-actions,
+.confirm-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.page-actions,
+.editor-actions {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.assessment-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: 1rem;
+  background: rgba(15, 118, 110, 0.06);
+  border: 1px solid rgba(15, 118, 110, 0.12);
+}
+
+.summary-copy h4 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+  color: rgba(15, 23, 42, 0.9);
+}
+
+.summary-copy p,
+.page-note,
+.confirm-stack p {
+  margin: 0;
+  color: rgba(15, 23, 42, 0.68);
+  line-height: 1.55;
+}
+
+.grade-editor {
+  display: grid;
+  gap: 1rem;
+}
+
+.table-shell {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead th {
+  padding: 0 0 0.8rem;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  text-align: left;
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(15, 23, 42, 0.52);
+}
+
+tbody td {
+  padding: 0.95rem 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  vertical-align: top;
+}
+
+input[type='text'],
+input[type='number'] {
+  width: 100%;
+  padding: 0.78rem 0.85rem;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 0.85rem;
+  background: rgba(255, 255, 255, 0.92);
+  font: inherit;
+}
+
+small {
+  display: block;
+  margin-top: 0.3rem;
+  color: #b45309;
+}
+
+.actions-head,
+.actions-cell {
+  text-align: right;
+}
+
+.primary-button,
+.secondary-button,
+.ghost-button {
+  padding: 0.72rem 1rem;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button {
+  border: 0;
+  background: linear-gradient(135deg, #115e59, #0f766e);
+  color: #f8fafc;
+}
+
+.secondary-button,
+.ghost-button {
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.84);
+  color: rgba(15, 23, 42, 0.78);
+}
+
+.primary-button:disabled,
+.ghost-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.confirm-stack {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (max-width: 720px) {
+  .assessment-summary,
+  .page-actions,
+  .editor-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  thead th,
+  tbody td {
+    min-width: 8rem;
+  }
+}

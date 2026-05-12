@@ -1,0 +1,57 @@
+spring:
+  application:
+    name: finance-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:15432}/finance_db?sslmode=disable}
+    username: ${DB_USER:${POSTGRES_USER:school}}
+    password: ${DB_PASS:${POSTGRES_PASSWORD}}
+  flyway:
+    enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/school-saas}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+
+server:
+  port: 8082
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,openapi,prometheus
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+  packages-to-scan: com.school.finance.api
+
+school:
+  internal:
+    service-auth:
+      issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/school-saas}
+      token-uri: ${INTERNAL_SERVICE_TOKEN_URI:}
+      client-id: ${INTERNAL_SERVICE_CLIENT_ID}
+      client-secret: ${INTERNAL_SERVICE_CLIENT_SECRET}
+      scope: ${INTERNAL_SERVICE_SCOPE:}
+  kafka:
+    enabled: ${SCHOOL_KAFKA_ENABLED:${KAFKA_ENABLED:false}}
+  comm:
+    client:
+      enabled: ${COMM_CLIENT_ENABLED:true}
+      base-url: ${COMM_SERVICE_URI:http://localhost:8086}

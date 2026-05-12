@@ -1,0 +1,36 @@
+<lib-drawer-panel
+  [open]="open()"
+  [eyebrow]="eyebrow()"
+  [title]="title()"
+  [summary]="summary()"
+  [size]="size()"
+  [closeLabel]="closeLabel()"
+  (closed)="requestClose()"
+>
+  @if (statusLabel()) {
+    <div libDrawerHeaderAside>
+      <lib-status-badge [label]="statusLabel()" [tone]="statusTone()" />
+    </div>
+  }
+
+  <section class="entity-drawer">
+    @if (facts().length > 0) {
+      <dl class="fact-grid">
+        @for (fact of facts(); track fact.label) {
+          <div class="fact-card">
+            <dt>{{ fact.label }}</dt>
+            <dd [class.is-mono]="fact.mono">{{ fact.value }}</dd>
+          </div>
+        }
+      </dl>
+    }
+
+    <div class="drawer-main">
+      <ng-content select="[libEntityDrawerBody]"></ng-content>
+    </div>
+
+    <div class="drawer-footer">
+      <ng-content select="[libEntityDrawerFooter]"></ng-content>
+    </div>
+  </section>
+</lib-drawer-panel>

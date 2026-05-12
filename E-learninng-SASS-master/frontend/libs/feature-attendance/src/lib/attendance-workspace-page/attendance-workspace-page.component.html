@@ -1,0 +1,57 @@
+<section class="workspace-page">
+  <header class="workspace-hero">
+    <div class="hero-copy">
+      <p class="eyebrow">school-web / attendance</p>
+      <h1>Attendance operations</h1>
+      <p class="hero-summary">
+        {{ viewSummary() }}
+      </p>
+    </div>
+
+    <div class="hero-meta">
+      <lib-status-badge [label]="vm().tenantLabel" tone="accent"></lib-status-badge>
+      <lib-status-badge [label]="vm().roleLabel" tone="neutral"></lib-status-badge>
+      <lib-status-badge
+        [label]="vm().lastUpdatedLabel"
+        tone="success"
+      ></lib-status-badge>
+      <button type="button" class="refresh-button" (click)="refresh()">
+        Refresh attendance
+      </button>
+    </div>
+  </header>
+
+  <lib-segmented-tabs
+    [tabs]="tabs()"
+    [activeId]="activeView()"
+    (tabChange)="changeView($event)"
+  ></lib-segmented-tabs>
+
+  <section class="metrics-grid">
+    @for (metric of metrics(); track metric.label) {
+      <lib-stat-card
+        [label]="metric.label"
+        [value]="metric.value"
+        [note]="metric.note"
+      ></lib-stat-card>
+    }
+  </section>
+
+  @if (activeView() === 'create') {
+    <lib-attendance-create-session-page
+      (sessionCreated)="handleSessionCreated($event)"
+      (cancelRequested)="backToSessions()"
+    ></lib-attendance-create-session-page>
+  } @else if (activeView() === 'mark') {
+    <lib-attendance-marking-page
+      (backRequested)="backToSessions()"
+      (summaryRequested)="handleSummaryRequested($event)"
+    ></lib-attendance-marking-page>
+  } @else {
+    <lib-attendance-session-list-page
+      (createRequested)="openCreate()"
+      (markRequested)="openSessionDetail($event)"
+      (recordsRequested)="openSessionDetail($event)"
+    ></lib-attendance-session-list-page>
+  }
+</section>

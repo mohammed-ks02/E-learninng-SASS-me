@@ -1,0 +1,42 @@
+openapi: 3.0.3
+info:
+  title: Scorpion API
+  version: 1.0.0
+paths:
+  /api/tenant/v1/tenants:
+    get:
+      summary: List tenants
+      parameters:
+        - name: X-Tenant-Id
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TenantPage'
+components:
+  schemas:
+    TenantPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tenant'
+        totalElements:
+          type: integer
+    Tenant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        status:
+          type: string
+          enum: [ACTIVE, SUSPENDED, TRIAL]

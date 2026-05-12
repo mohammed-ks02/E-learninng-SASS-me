@@ -1,0 +1,125 @@
+<lib-surface-panel
+  [eyebrow]="eyebrow()"
+  [title]="title()"
+  [summary]="summary()"
+  [badge]="badge()"
+>
+  @switch (state()) {
+    @case ('loading') {
+      <lib-data-loading-state
+        title="Loading timeline"
+        [body]="stateMessage() || 'The ordered sequence is syncing with the latest response.'"
+      />
+    }
+    @case ('empty') {
+      <lib-data-empty-state
+        title="No timeline events"
+        [body]="stateMessage() || 'No timeline entries are available for the current context.'"
+        [actionLabel]="emptyActionLabel()"
+        (actionRequested)="requestEmptyAction()"
+      />
+    }
+    @case ('error') {
+      <lib-data-error-state
+        title="Timeline unavailable"
+        [body]="stateMessage() || 'The timeline could not be loaded.'"
+        [actionLabel]="errorActionLabel()"
+        (actionRequested)="requestErrorAction()"
+      />
+    }
+    @default {
+      <div class="timeline-list">
+        @for (item of items(); track item.id) {
+          <article
+            class="timeline-item"
+            [ngClass]="[
+              'tone-' + (item.tone ?? 'default'),
+              item.clickable ? 'is-clickable' : '',
+            ]"
+          >
+            @if (item.clickable) {
+              <button type="button" class="timeline-main" (click)="requestItem(item)">
+                <span class="timeline-rail" aria-hidden="true"></span>
+                <div class="timeline-copy">
+                  <div class="timeline-head">
+                    <strong>{{ item.title }}</strong>
+
+                    @if (item.badges?.length) {
+                      <div class="timeline-badges">
+                        @for (badge of item.badges ?? []; track badge.label) {
+                          <lib-status-badge
+                            [label]="badge.label"
+                            [tone]="badge.tone ?? 'neutral'"
+                            size="compact"
+                          />
+                        }
+                      </div>
+                    }
+                  </div>
+
+                  @if (item.body) {
+                    <p>{{ item.body }}</p>
+                  }
+
+                  <div class="timeline-meta">
+                    @if (item.meta) {
+                      <small>{{ item.meta }}</small>
+                    }
+
+                    @if (item.timestamp) {
+                      <small>{{ item.timestamp }}</small>
+                    }
+                  </div>
+                </div>
+              </button>
+            } @else {
+              <div class="timeline-main">
+                <span class="timeline-rail" aria-hidden="true"></span>
+                <div class="timeline-copy">
+                  <div class="timeline-head">
+                    <strong>{{ item.title }}</strong>
+
+                    @if (item.badges?.length) {
+                      <div class="timeline-badges">
+                        @for (badge of item.badges ?? []; track badge.label) {
+                          <lib-status-badge
+                            [label]="badge.label"
+                            [tone]="badge.tone ?? 'neutral'"
+                            size="compact"
+                          />
+                        }
+                      </div>
+                    }
+                  </div>
+
+                  @if (item.body) {
+                    <p>{{ item.body }}</p>
+                  }
+
+                  <div class="timeline-meta">
+                    @if (item.meta) {
+                      <small>{{ item.meta }}</small>
+                    }
+
+                    @if (item.timestamp) {
+                      <small>{{ item.timestamp }}</small>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+
+            @if (itemActions()) {
+              <div class="timeline-actions">
+                <ng-container
+                  [ngTemplateOutlet]="itemActions()?.templateRef ?? null"
+                  [ngTemplateOutletContext]="{ $implicit: item }"
+                />
+              </div>
+            }
+          </article>
+        }
+      </div>
+    }
+  }
+</lib-surface-panel>

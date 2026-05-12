@@ -1,0 +1,46 @@
+@if (open()) {
+  <div class="drawer-backdrop">
+    <button
+      type="button"
+      class="drawer-dismiss"
+      [attr.aria-label]="closeLabel()"
+      (click)="requestClose()"
+    ></button>
+    <aside
+      class="drawer-panel"
+      [class.size-narrow]="size() === 'narrow'"
+      [class.size-medium]="size() === 'medium'"
+      [class.size-wide]="size() === 'wide'"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="title()"
+    >
+      <header class="drawer-header">
+        <div class="drawer-copy">
+          <p class="drawer-eyebrow">{{ eyebrow() }}</p>
+          <h3>{{ title() }}</h3>
+          @if (summary()) {
+            <p class="drawer-summary">{{ summary() }}</p>
+          }
+        </div>
+
+        <div class="drawer-header-aside">
+          <ng-content select="[libDrawerHeaderAside]"></ng-content>
+
+          <button
+            type="button"
+            class="close-button"
+            [attr.aria-label]="closeLabel()"
+            (click)="requestClose()"
+          >
+            Close
+          </button>
+        </div>
+      </header>
+
+      <div class="drawer-content">
+        <ng-content></ng-content>
+      </div>
+    </aside>
+  </div>
+}

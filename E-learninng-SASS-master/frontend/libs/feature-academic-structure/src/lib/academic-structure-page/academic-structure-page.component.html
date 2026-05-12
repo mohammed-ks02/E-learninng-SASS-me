@@ -1,0 +1,192 @@
+<section class="structure-page">
+  <header class="structure-hero">
+    <div class="hero-copy">
+      <p class="eyebrow">school-web / academic structure</p>
+      <h1>Academic structure workspace</h1>
+      <p class="hero-summary">
+        Academic years, levels, classes, and subjects are loaded from the
+        tenant-service with tenant-aware headers, paginated lists, and typed
+        create flows.
+      </p>
+    </div>
+
+    <div class="hero-meta">
+      <lib-status-badge [label]="vm().tenantLabel" tone="accent"></lib-status-badge>
+      <lib-status-badge [label]="vm().readinessLabel" tone="neutral"></lib-status-badge>
+      <lib-status-badge [label]="vm().lastUpdatedLabel" tone="success"></lib-status-badge>
+      <button type="button" class="refresh-button" (click)="refresh()">
+        Refresh structure
+      </button>
+    </div>
+  </header>
+
+  <section class="metrics-grid">
+    @for (metric of vm().metrics; track metric.label) {
+      <lib-stat-card
+        [label]="metric.label"
+        [value]="metric.value"
+        [note]="metric.note"
+      ></lib-stat-card>
+    }
+  </section>
+
+  <lib-segmented-tabs
+    [tabs]="tabs()"
+    [activeId]="activeView()"
+    (tabChange)="changeView($event)"
+  ></lib-segmented-tabs>
+
+  <section class="control-strip">
+    <div class="control-copy">
+      <p class="eyebrow">Current view</p>
+      <h2>{{ activeTabLabel() }}</h2>
+      <p>{{ activeViewHeading() }}</p>
+    </div>
+
+    <div class="control-actions">
+      @if (showAcademicYearSelector()) {
+        <label class="context-field">
+          <span>Academic year</span>
+          <select
+            [value]="vm().selectedAcademicYearId ?? ''"
+            (change)="selectAcademicYear($event)"
+          >
+            <option value="">Select academic year</option>
+            @for (option of vm().academicYearOptions; track option.id) {
+              <option [value]="option.id">{{ option.label }}</option>
+            }
+          </select>
+          <small>{{ selectedAcademicYearName() }}</small>
+        </label>
+      }
+
+      @if (showLevelSelector()) {
+        <label class="context-field">
+          <span>Level</span>
+          <select [value]="vm().selectedLevelId ?? ''" (change)="selectLevel($event)">
+            <option value="">Select level</option>
+            @for (option of vm().levelOptions; track option.id) {
+              <option [value]="option.id">{{ option.label }}</option>
+            }
+          </select>
+          <small>{{ selectedLevelName() }}</small>
+        </label>
+      }
+
+      <button
+        type="button"
+        class="create-button"
+        [disabled]="!canCreateActiveView()"
+        (click)="openCreateDrawer()"
+      >
+        {{ createButtonLabel() }}
+      </button>
+    </div>
+  </section>
+
+  @if (activeView() === 'years') {
+    <lib-academic-structure-table
+      eyebrow="Tenant-service"
+      title="Academic years"
+      summary="Paginated academic year windows for the current tenant context."
+      badge="Create + list"
+      [columns]="yearsColumns"
+      [rows]="academicYearRows()"
+      [state]="vm().academicYearsState"
+      emptyTitle="No academic years configured"
+      selectButtonLabel="Use year"
+      [selectedRowId]="vm().selectedAcademicYearId"
+      [selectable]="true"
+      (rowSelected)="focusAcademicYear($event)"
+      (pageChange)="setAcademicYearsPage($event)"
+    ></lib-academic-structure-table>
+  }
+
+  @if (activeView() === 'levels') {
+    <lib-academic-structure-table
+      eyebrow="Tenant-service"
+      title="Levels"
+      summary="Levels are ordered inside the selected academic year and can be reused by downstream class setup."
+      badge="Create + list"
+      [columns]="levelsColumns"
+      [rows]="levelRows()"
+      [state]="vm().levelsState"
+      emptyTitle="No levels configured"
+      selectButtonLabel="Use level"
+      [selectedRowId]="vm().selectedLevelId"
+      [selectable]="true"
+      (rowSelected)="focusLevel($event)"
+      (pageChange)="setLevelsPage($event)"
+    ></lib-academic-structure-table>
+  }
+
+  @if (activeView() === 'classes') {
+    <lib-academic-structure-table
+      eyebrow="Tenant-service"
+      title="Classes"
+      summary="Class groups are paginated under the selected level and keep classroom metadata typed for later timetabling work."
+      badge="Create + list"
+      [columns]="classesColumns"
+      [rows]="classGroupRows()"
+      [state]="vm().classesState"
+      emptyTitle="No classes configured"
+      (pageChange)="setClassGroupsPage($event)"
+    ></lib-academic-structure-table>
+  }
+
+  @if (activeView() === 'subjects') {
+    <lib-academic-structure-table
+      eyebrow="Tenant-service"
+      title="Subjects"
+      summary="Subjects remain attached to the selected academic year and preserve code and coefficient inputs for learning workflows."
+      badge="Create + list"
+      [columns]="subjectsColumns"
+      [rows]="subjectRows()"
+      [state]="vm().subjectsState"
+      emptyTitle="No subjects configured"
+      (pageChange)="setSubjectsPage($event)"
+    ></lib-academic-structure-table>
+  }
+</section>
+
+<lib-drawer-panel
+  [open]="activeDrawer() !== null"
+  [title]="drawerTitle()"
+  [summary]="drawerSummary()"
+  (closed)="closeDrawer()"
+>
+  @switch (activeDrawer()) {
+    @case ('years') {
+      <lib-academic-year-form
+        [submitting]="vm().academicYearCreateState.status === 'submitting'"
+        [errorMessage]="vm().academicYearCreateState.message"
+        (submitted)="createAcademicYear($event)"
+        (cancelRequested)="closeDrawer()"
+      ></lib-academic-year-form>
+    }
+    @case ('levels') {
+      <lib-level-form
+        [submitting]="vm().levelCreateState.status === 'submitting'"
+        [errorMessage]="vm().levelCreateState.message"
+        (submitted)="createLevel($event)"
+        (cancelRequested)="closeDrawer()"
+      ></lib-level-form>
+    }
+    @case ('classes') {
+      <lib-class-group-form
+        [submitting]="vm().classGroupCreateState.status === 'submitting'"
+        [errorMessage]="vm().classGroupCreateState.message"
+        (submitted)="createClassGroup($event)"
+        (cancelRequested)="closeDrawer()"
+      ></lib-class-group-form>
+    }
+    @case ('subjects') {
+      <lib-subject-form
+        [submitting]="vm().subjectCreateState.status === 'submitting'"
+        [errorMessage]="vm().subjectCreateState.message"
+        (submitted)="createSubject($event)"
+        (cancelRequested)="closeDrawer()"
+      ></lib-subject-form>
+    }
+  }
+</lib-drawer-panel>

@@ -1,0 +1,35 @@
+<form class="resource-form" [formGroup]="form" (ngSubmit)="submit()">
+  @if (errorMessage()) {
+    <lib-panel-state-notice
+      title="Rejection failed"
+      [body]="errorMessage()"
+      tone="danger"
+    ></lib-panel-state-notice>
+  }
+
+  <p class="form-copy">
+    Rejections must keep a clear reason for the queue and future audit review.
+  </p>
+
+  <label class="field-group">
+    <span>Reason</span>
+    <textarea
+      formControlName="reason"
+      rows="6"
+      maxlength="1000"
+      placeholder="Explain why this application cannot proceed"
+    ></textarea>
+    @if (reasonInvalid()) {
+      <small>Reason is required and must stay within 1000 characters.</small>
+    }
+  </label>
+
+  <div class="form-actions">
+    <button type="button" class="secondary-button" (click)="cancel()">
+      Cancel
+    </button>
+    <button type="submit" class="danger-button" [disabled]="submitting()">
+      {{ submitting() ? 'Rejecting...' : 'Reject admission' }}
+    </button>
+  </div>
+</form>

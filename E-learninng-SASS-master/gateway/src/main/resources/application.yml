@@ -1,0 +1,86 @@
+spring:
+  application:
+    name: gateway
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/school-saas}
+  cloud:
+    gateway:
+      default-filters:
+        - name: RequestRateLimiter
+          args:
+            redis-rate-limiter.replenishRate: 20
+            redis-rate-limiter.burstCapacity: 40
+      routes:
+        - id: tenant-service
+          uri: ${TENANT_SERVICE_URI:http://localhost:8081}
+          predicates:
+            - Path=/api/tenant/v1/**
+          filters:
+            - StripPrefix=3
+        - id: finance-service
+          uri: ${FINANCE_SERVICE_URI:http://localhost:8082}
+          predicates:
+            - Path=/api/finance/v1/**
+          filters:
+            - StripPrefix=3
+        - id: people-service
+          uri: ${PEOPLE_SERVICE_URI:http://localhost:8083}
+          predicates:
+            - Path=/api/people/v1/**
+          filters:
+            - StripPrefix=3
+        - id: sis-service
+          uri: ${SIS_SERVICE_URI:http://localhost:8084}
+          predicates:
+            - Path=/api/sis/v1/**
+          filters:
+            - StripPrefix=3
+        - id: learning-service
+          uri: ${LEARNING_SERVICE_URI:http://localhost:8085}
+          predicates:
+            - Path=/api/learning/v1/**
+          filters:
+            - StripPrefix=3
+        - id: comm-service
+          uri: ${COMM_SERVICE_URI:http://localhost:8086}
+          predicates:
+            - Path=/api/comm/v1/**
+          filters:
+            - StripPrefix=3
+        - id: audit-service
+          uri: ${AUDIT_SERVICE_URI:http://localhost:8087}
+          predicates:
+            - Path=/api/audit/v1/**
+          filters:
+            - StripPrefix=3
+
+server:
+  port: ${GATEWAY_PORT:8090}
+
+management:
+  health:
+    redis:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway,prometheus
+
+logging:
+  level:
+    root: INFO
+
+school:
+  tenant:
+    client:
+      base-url: ${TENANT_SERVICE_URI:http://localhost:8081}
+  internal:
+    service-auth:
+      issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8080/realms/school-saas}
+      token-uri: ${INTERNAL_SERVICE_TOKEN_URI:}
+      client-id: ${INTERNAL_SERVICE_CLIENT_ID}
+      client-secret: ${INTERNAL_SERVICE_CLIENT_SECRET}
+      scope: ${INTERNAL_SERVICE_SCOPE:}

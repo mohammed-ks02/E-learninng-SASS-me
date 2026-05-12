@@ -1,0 +1,53 @@
+<form class="resource-form" [formGroup]="form" (ngSubmit)="submit()">
+  @if (errorMessage()) {
+    <lib-panel-state-notice
+      title="Create request failed"
+      [body]="errorMessage()"
+      tone="danger"
+    ></lib-panel-state-notice>
+  }
+
+  <label class="field-group">
+    <span>Academic year name</span>
+    <input type="text" formControlName="name" maxlength="100" placeholder="2026 / 2027" />
+    @if (controlInvalid('name')) {
+      <small>Name is required and must stay within 100 characters.</small>
+    }
+  </label>
+
+  <div class="field-row">
+    <label class="field-group">
+      <span>Start date</span>
+      <input type="date" formControlName="startDate" />
+      @if (controlInvalid('startDate')) {
+        <small>Start date is required.</small>
+      }
+    </label>
+
+    <label class="field-group">
+      <span>End date</span>
+      <input type="date" formControlName="endDate" />
+      @if (controlInvalid('endDate')) {
+        <small>End date is required.</small>
+      }
+    </label>
+  </div>
+
+  @if (form.hasError('invalidDateRange') && form.touched) {
+    <small class="form-error">End date must be on or after the start date.</small>
+  }
+
+  <label class="toggle-row">
+    <input type="checkbox" formControlName="active" />
+    <span>Set this academic year as active</span>
+  </label>
+
+  <div class="form-actions">
+    <button type="button" class="secondary-button" (click)="cancel()">
+      Cancel
+    </button>
+    <button type="submit" class="primary-button" [disabled]="submitting()">
+      {{ submitting() ? 'Creating...' : 'Create academic year' }}
+    </button>
+  </div>
+</form>

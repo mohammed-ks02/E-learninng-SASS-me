@@ -1,0 +1,40 @@
+@if (errorMessage()) {
+  <lib-panel-state-notice
+    title="Message delivery failed"
+    [body]="errorMessage()"
+    tone="danger"
+  ></lib-panel-state-notice>
+}
+
+<form class="message-form" [formGroup]="form" (ngSubmit)="submit()">
+  <label class="field field-full">
+    <span>Message</span>
+    <textarea
+      formControlName="body"
+      rows="4"
+      placeholder="Write an operational reply for the selected conversation"
+    ></textarea>
+    @if (controlInvalid('body')) {
+      <small>Message body is required.</small>
+    }
+  </label>
+
+  <div class="field-row">
+    <label class="field">
+      <span>Media ID</span>
+      <input
+        type="text"
+        formControlName="mediaId"
+        maxlength="26"
+        placeholder="Optional uploaded media"
+      />
+      <small>Optional linked media object for attachments already uploaded elsewhere.</small>
+    </label>
+
+    <div class="action-row">
+      <button type="submit" class="primary-button" [disabled]="submitting()">
+        {{ submitting() ? 'Sending...' : 'Send message' }}
+      </button>
+    </div>
+  </div>
+</form>

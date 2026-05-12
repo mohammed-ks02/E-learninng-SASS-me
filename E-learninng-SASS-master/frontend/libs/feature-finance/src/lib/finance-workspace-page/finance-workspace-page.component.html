@@ -1,0 +1,54 @@
+<section class="workspace-page">
+  <header class="workspace-hero">
+    <div class="hero-copy">
+      <p class="eyebrow">school-web / finance</p>
+      <h1>Finance operations</h1>
+      <p class="hero-summary">
+        {{ viewSummary() }}
+      </p>
+    </div>
+
+    <div class="hero-meta">
+      <lib-status-badge [label]="vm().tenantLabel" tone="accent"></lib-status-badge>
+      <lib-status-badge [label]="vm().roleLabel" tone="neutral"></lib-status-badge>
+      <lib-status-badge
+        [label]="vm().lastUpdatedLabel"
+        tone="success"
+      ></lib-status-badge>
+      <button type="button" class="refresh-button" (click)="refresh()">
+        Refresh finance
+      </button>
+    </div>
+  </header>
+
+  <lib-segmented-tabs
+    [tabs]="tabs()"
+    [activeId]="activeView()"
+    (tabChange)="changeView($event)"
+  ></lib-segmented-tabs>
+
+  <section class="metrics-grid">
+    @for (metric of metrics(); track metric.label) {
+      <lib-stat-card
+        [label]="metric.label"
+        [value]="metric.value"
+        [note]="metric.note"
+      ></lib-stat-card>
+    }
+  </section>
+
+  @if (activeView() === 'generate') {
+    <lib-finance-generate-invoice-page
+      (invoiceGenerated)="handleInvoiceGenerated($event)"
+    ></lib-finance-generate-invoice-page>
+  } @else if (detailOpen()) {
+    <lib-finance-invoice-detail-page
+      (backRequested)="closeInvoice()"
+    ></lib-finance-invoice-detail-page>
+  } @else {
+    <lib-finance-invoices-page
+      (queryChanged)="updateListQuery($event)"
+      (invoiceSelected)="openInvoice($event)"
+    ></lib-finance-invoices-page>
+  }
+</section>

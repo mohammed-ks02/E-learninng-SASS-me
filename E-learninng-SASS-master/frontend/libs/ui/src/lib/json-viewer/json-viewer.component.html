@@ -1,0 +1,27 @@
+<section class="json-viewer">
+  <header class="viewer-header">
+    <div class="viewer-copy">
+      <p class="viewer-eyebrow">{{ title() }}</p>
+      @if (formattedValue()) {
+        <small>{{ lineCount() }} line{{ lineCount() === 1 ? '' : 's' }}</small>
+      }
+    </div>
+
+    @if (isCollapsible()) {
+      <button type="button" class="toggle-button" (click)="toggleExpanded()">
+        {{ expanded() ? 'Collapse' : 'Expand' }}
+      </button>
+    }
+  </header>
+
+  @if (formattedValue()) {
+    <pre>{{ displayValue() }}</pre>
+    @if (isCollapsible() && !expanded()) {
+      <small class="truncation-note">
+        Showing the first {{ collapsedLines() }} lines to keep large payloads readable.
+      </small>
+    }
+  } @else {
+    <p class="empty-copy">{{ emptyLabel() }}</p>
+  }
+</section>

@@ -1,0 +1,64 @@
+<lib-surface-panel
+  eyebrow="audit-service / correlation"
+  title="Correlation timeline"
+  summary="Ordered audit sequence for one correlation id so operators and school leaders can reconstruct a workflow without scanning unrelated rows."
+  badge="Timeline"
+>
+  <div class="timeline-state-stack">
+    @if (vm().currentTimelineCorrelationId) {
+      <div class="timeline-meta">
+        <lib-status-badge
+          [label]="'Correlation ' + compactId(vm().currentTimelineCorrelationId)"
+          tone="accent"
+        ></lib-status-badge>
+        <lib-status-badge
+          [label]="vm().tenantLabel"
+          [tone]="vm().tenantScopedByDefault ? 'success' : 'neutral'"
+        ></lib-status-badge>
+      </div>
+    }
+
+    @if (
+      vm().timelineState.status !== 'ready' ||
+      (vm().timelineState.page?.content?.length ?? 0) === 0
+    ) {
+      <lib-panel-state-notice
+        [title]="noticeTitle()"
+        [body]="vm().timelineState.message"
+        [tone]="noticeTone()"
+      ></lib-panel-state-notice>
+    }
+
+    @if ((vm().timelineState.page?.content?.length ?? 0) > 0) {
+      <div class="timeline-list">
+        @for (
+          auditLog of vm().timelineState.page?.content ?? [];
+          track auditLog.id;
+          let step = $index
+        ) {
+          <button type="button" class="timeline-row" (click)="openAudit(auditLog)">
+            <span class="step-badge">Step {{ step + 1 }}</span>
+            <div class="row-copy">
+              <strong>{{ actionLabel(auditLog) }}</strong>
+              <small>{{ entityLabel(auditLog) }}</small>
+              <small>
+                {{ occurredAtLabel(auditLog) }} |
+                {{ auditLog.serviceName ?? 'Service unavailable' }}
+              </small>
+            </div>
+            <span class="row-link">Open details</span>
+          </button>
+        }
+      </div>
+    }
+
+    <lib-pagination-controls
+      [page]="vm().timelineState.page?.page ?? 0"
+      [size]="vm().timelineState.page?.size ?? 0"
+      [totalElements]="vm().timelineState.page?.totalElements ?? 0"
+      [totalPages]="vm().timelineState.page?.totalPages ?? 0"
+      [disabled]="vm().timelineState.status === 'loading'"
+      (pageChange)="requestPage($event)"
+    ></lib-pagination-controls>
+  </div>
+</lib-surface-panel>

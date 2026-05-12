@@ -1,0 +1,87 @@
+<div
+  class="shell"
+  [style.--shell-accent]="config().theme.accent"
+  [style.--shell-accent-soft]="config().theme.accentSoft"
+  [style.--shell-accent-strong]="config().theme.accentStrong"
+  [style.--shell-highlight]="config().theme.highlight"
+  [style.--shell-surface]="config().theme.surface"
+  [style.--shell-ink]="config().theme.ink"
+>
+  <aside class="shell-sidebar">
+    <div class="brand-block">
+      <p class="eyebrow">{{ config().logicalName }}</p>
+      <h1>{{ config().title }}</h1>
+      <p class="brand-summary">{{ config().summary }}</p>
+    </div>
+
+    <section class="sidebar-card">
+      <span class="sidebar-label">Audience</span>
+      <strong>{{ config().audience }}</strong>
+      <p>{{ config().authRealm }}</p>
+    </section>
+
+    <section class="sidebar-card">
+      <span class="sidebar-label">Session</span>
+      <strong>{{ sessionRolesLabel() }}</strong>
+      <p>{{ tenantContextLabel() }}</p>
+    </section>
+
+    <nav class="nav-stack" aria-label="Primary">
+      @for (section of navSections(); track section.title) {
+        <section class="nav-group">
+          <div class="nav-heading">
+            <h2>{{ section.title }}</h2>
+            <p>{{ section.summary }}</p>
+          </div>
+
+          <div class="nav-links">
+            @for (item of section.items; track item.path) {
+              <a
+                class="nav-link"
+                [routerLink]="['/', item.path]"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }"
+              >
+                <span>{{ item.label }}</span>
+                <small>{{ item.service }}</small>
+              </a>
+            }
+          </div>
+        </section>
+      }
+    </nav>
+  </aside>
+
+  <main class="shell-main">
+    <header class="main-header">
+      <div>
+        <p class="eyebrow">Angular workspace addition</p>
+        <h2>{{ config().title }}</h2>
+      </div>
+
+      <div class="header-pills">
+        <span class="pill">{{ config().logicalName }}</span>
+        <span class="pill secondary">{{ config().gateway }}</span>
+      </div>
+    </header>
+
+    <section class="metrics-grid">
+      @for (metric of config().metrics; track metric.label) {
+        <lib-stat-card
+          [label]="metric.label"
+          [value]="metric.value"
+          [note]="metric.note"
+        ></lib-stat-card>
+      }
+    </section>
+
+    <section class="workspace-note">
+      <span class="sidebar-label">Scope</span>
+      <p>{{ config().workspaceNote }}</p>
+    </section>
+
+    <section class="route-stage">
+      <router-outlet></router-outlet>
+    </section>
+  </main>
+</div>

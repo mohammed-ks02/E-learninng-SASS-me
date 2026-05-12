@@ -1,0 +1,100 @@
+:host {
+  display: block;
+}
+
+.table-state-stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.table-shell {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead th {
+  padding: 0 0 0.8rem;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  text-align: left;
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(15, 23, 42, 0.52);
+}
+
+tbody td {
+  padding: 0.95rem 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  vertical-align: top;
+}
+
+tbody tr.selected {
+  background: linear-gradient(90deg, rgba(15, 118, 110, 0.06), transparent 72%);
+}
+
+th.align-end,
+td.align-end {
+  text-align: right;
+}
+
+.actions-head,
+.actions-cell {
+  text-align: right;
+}
+
+.cell-value {
+  display: block;
+  font-weight: 600;
+  color: rgba(15, 23, 42, 0.88);
+}
+
+td small {
+  display: block;
+  margin-top: 0.3rem;
+  color: rgba(15, 23, 42, 0.56);
+  line-height: 1.45;
+}
+
+.tone-muted {
+  color: rgba(15, 23, 42, 0.58);
+}
+
+.tone-accent {
+  color: #0f766e;
+}
+
+.tone-success {
+  color: #166534;
+}
+
+.tone-warning {
+  color: #b45309;
+}
+
+.select-button {
+  padding: 0.45rem 0.8rem;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  color: rgba(15, 23, 42, 0.78);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.select-button.is-selected {
+  background: rgba(15, 118, 110, 0.12);
+  border-color: rgba(15, 118, 110, 0.2);
+  color: #0f766e;
+}
+
+@media (max-width: 720px) {
+  thead th,
+  tbody td {
+    min-width: 8rem;
+  }
+}

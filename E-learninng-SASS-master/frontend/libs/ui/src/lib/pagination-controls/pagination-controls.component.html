@@ -1,0 +1,33 @@
+<nav class="pagination-controls" [attr.aria-label]="ariaLabel()">
+  <p class="pagination-summary" aria-live="polite">
+    @if (totalElements() > 0) {
+      Showing {{ rangeStart() }}-{{ rangeEnd() }} of {{ totalElements() }}
+    } @else {
+      No records yet
+    }
+  </p>
+
+  <div class="pagination-actions">
+    <button
+      type="button"
+      class="pager-button"
+      aria-label="Go to previous page"
+      [disabled]="disabled() || page() <= 0"
+      (click)="previousPage()"
+    >
+      Previous
+    </button>
+
+    <span class="page-indicator">Page {{ page() + 1 }} of {{ maxPageCount() }}</span>
+
+    <button
+      type="button"
+      class="pager-button"
+      aria-label="Go to next page"
+      [disabled]="disabled() || page() + 1 >= maxPageCount()"
+      (click)="nextPage()"
+    >
+      Next
+    </button>
+  </div>
+</nav>

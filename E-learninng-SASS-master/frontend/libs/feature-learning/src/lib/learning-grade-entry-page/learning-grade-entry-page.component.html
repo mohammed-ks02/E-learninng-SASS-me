@@ -1,0 +1,248 @@
+<section class="grade-entry-page">
+  <div class="page-actions">
+    <button type="button" class="ghost-button" (click)="back()">
+      Back to assessments
+    </button>
+
+    @if (selectedAssessment() && vm().canPublishSelectedAssessment) {
+      <button type="button" class="secondary-button" (click)="openPublishDrawer()">
+        Publish assessment
+      </button>
+    }
+  </div>
+
+  <lib-surface-panel
+    eyebrow="learning-service / grades"
+    title="Grade entry"
+    summary="Grades stay table-driven, paginated, and teacher-owned. Report-card publication remains separate from this assessment workflow."
+    badge="Grades"
+  >
+    @if (!selectedAssessment()) {
+      <lib-panel-state-notice
+        title="Assessment required"
+        body="Select one assessment from the assessment workspace before entering grades."
+        tone="accent"
+      ></lib-panel-state-notice>
+    } @else {
+      <div class="assessment-summary">
+        <div class="summary-copy">
+          <h4>{{ selectedAssessment()?.title }}</h4>
+          <p>
+            {{ assessmentDateLabel() }} | Max {{ maxScoreLabel() }} | Coefficient
+            {{ coefficientLabel() }}
+          </p>
+          <p>
+            Class {{ compactId(selectedAssessment()?.classGroupId) }} | Subject
+            {{ compactId(selectedAssessment()?.subjectId) }} | Created
+            {{ createdAtLabel() }}
+          </p>
+          @if (selectedAssessment()?.published) {
+            <p>
+              Published {{ publishedAtLabel() }}. Further grade updates remain possible
+              and are audited by the backend.
+            </p>
+          }
+        </div>
+
+        <lib-learning-assessment-status-badge
+          [published]="selectedAssessment()?.published ?? false"
+        ></lib-learning-assessment-status-badge>
+      </div>
+
+      @if (vm().actionNotice) {
+        <lib-panel-state-notice
+          title="Learning workflow updated"
+          [body]="vm().actionNotice"
+          tone="success"
+        ></lib-panel-state-notice>
+      }
+
+      @if (localErrorMessage()) {
+        <lib-panel-state-notice
+          title="Grade save blocked"
+          [body]="localErrorMessage()"
+          tone="danger"
+        ></lib-panel-state-notice>
+      }
+
+      @if (vm().saveGradesState.message) {
+        <lib-panel-state-notice
+          title="Grade save failed"
+          [body]="vm().saveGradesState.message"
+          tone="danger"
+        ></lib-panel-state-notice>
+      }
+
+      <p class="page-note">
+        No student roster endpoint is assumed here. Existing grades load page by page
+        from the learning service, and additional student IDs can be added manually.
+      </p>
+
+      @if (
+        vm().gradesState.status !== 'ready' ||
+        (vm().gradesState.page?.content?.length ?? 0) === 0
+      ) {
+        <lib-panel-state-notice
+          [title]="noticeTitle()"
+          [body]="vm().gradesState.message"
+          [tone]="noticeTone()"
+        ></lib-panel-state-notice>
+      }
+
+      <form class="grade-editor" [formGroup]="form" (ngSubmit)="saveGrades()">
+        <div class="table-shell">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Score</th>
+                <th>Comment</th>
+                <th class="actions-head">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody formArrayName="grades">
+              @for (row of gradeControls(); track $index; let rowIndex = $index) {
+                <tr [formGroupName]="rowIndex">
+                  <td>
+                    <input
+                      type="text"
+                      formControlName="studentId"
+                      maxlength="26"
+                      placeholder="Student ID"
+                      aria-label="Student ID"
+                      [disabled]="!canEditRows()"
+                    />
+                    @if (controlInvalid(row, 'studentId')) {
+                      <small>Required, max 26 characters.</small>
+                    }
+                  </td>
+                  <td>
+                    <input
+                      type="number"
+                      formControlName="score"
+                      step="0.01"
+                      min="0"
+                      aria-label="Score"
+                      [attr.max]="selectedAssessment()?.maxScore ?? null"
+                      [disabled]="!canEditRows()"
+                    />
+                    @if (controlInvalid(row, 'score')) {
+                      <small>Required numeric score.</small>
+                    }
+                  </td>
+                  <td>
+                    <input
+                      type="text"
+                      formControlName="comment"
+                      maxlength="1000"
+                      placeholder="Optional grading comment"
+                      aria-label="Comment"
+                      [disabled]="!canEditRows()"
+                    />
+                    @if (controlInvalid(row, 'comment')) {
+                      <small>Comment must stay within 1000 characters.</small>
+                    }
+                  </td>
+                  <td class="actions-cell">
+                    <button
+                      type="button"
+                      class="ghost-button"
+                      (click)="removeRow(rowIndex)"
+                      [disabled]="!canEditRows() || gradeRows.length <= 1"
+                    >
+                      Remove
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="editor-actions">
+          <div class="secondary-actions">
+            <button
+              type="button"
+              class="ghost-button"
+              (click)="addRow()"
+              [disabled]="!canEditRows()"
+            >
+              Add row
+            </button>
+            <button
+              type="button"
+              class="ghost-button"
+              (click)="resetRows()"
+              [disabled]="vm().saveGradesState.status === 'submitting'"
+            >
+              Reset current page
+            </button>
+          </div>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="!canEditRows()"
+          >
+            {{
+              vm().saveGradesState.status === 'submitting'
+                ? 'Saving...'
+                : 'Save grades'
+            }}
+          </button>
+        </div>
+      </form>
+
+      <lib-pagination-controls
+        [page]="vm().gradesState.page?.page ?? 0"
+        [size]="vm().gradesState.page?.size ?? 0"
+        [totalElements]="vm().gradesState.page?.totalElements ?? 0"
+        [totalPages]="vm().gradesState.page?.totalPages ?? 0"
+        [disabled]="vm().gradesState.status === 'loading'"
+        (pageChange)="requestPage($event)"
+      ></lib-pagination-controls>
+    }
+  </lib-surface-panel>
+
+  <lib-drawer-panel
+    [open]="publishDrawerOpen()"
+    title="Publish assessment"
+    summary="Publishing makes the assessment official for downstream workflows. Grade updates after publication stay possible, but the backend audits them."
+    size="narrow"
+    (closed)="closePublishDrawer()"
+  >
+    <div class="confirm-stack">
+      @if (vm().publishAssessmentState.message) {
+        <lib-panel-state-notice
+          title="Assessment publish failed"
+          [body]="vm().publishAssessmentState.message"
+          tone="danger"
+        ></lib-panel-state-notice>
+      }
+
+      <p>
+        Assessment {{ compactId(selectedAssessment()?.id) }} will be published for
+        class {{ compactId(selectedAssessment()?.classGroupId) }}.
+      </p>
+
+      <div class="confirm-actions">
+        <button type="button" class="ghost-button" (click)="closePublishDrawer()">
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="primary-button"
+          (click)="publishAssessment()"
+          [disabled]="vm().publishAssessmentState.status === 'submitting'"
+        >
+          {{
+            vm().publishAssessmentState.status === 'submitting'
+              ? 'Publishing...'
+              : 'Confirm publish'
+          }}
+        </button>
+      </div>
+    </div>
+  </lib-drawer-panel>
+</section>

@@ -1,0 +1,304 @@
+<section class="detail-page">
+  <section class="detail-toolbar">
+    <button type="button" class="ghost-button" (click)="back()">
+      Back to sessions
+    </button>
+
+    <div class="toolbar-actions">
+      @if (vm().selectedSession) {
+        <lib-attendance-session-status-badge
+          [status]="vm().selectedSession!.status"
+        ></lib-attendance-session-status-badge>
+      }
+
+      @if (vm().canCloseSession) {
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="actionBusy()"
+          (click)="closeSession()"
+        >
+          {{ vm().closeState.status === 'submitting' ? 'Closing...' : 'Close session' }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <lib-surface-panel
+    eyebrow="attendance / session"
+    title="Session detail"
+    summary="Keep session records, close actions, and student summary review together so teachers do not lose context during bulk marking."
+    badge="Teacher workflow"
+  >
+    @if (!vm().selectedSession) {
+      <lib-panel-state-notice
+        title="Session required"
+        body="Choose one attendance session from the queue before opening the session detail workflow."
+        tone="accent"
+      ></lib-panel-state-notice>
+    } @else {
+      <div class="panel-stack">
+        <div class="detail-metadata">
+          <lib-status-badge [label]="vm().tenantLabel" tone="accent"></lib-status-badge>
+          <lib-status-badge [label]="vm().actorLabel" tone="neutral"></lib-status-badge>
+          <lib-status-badge
+            [label]="sessionDateLabel() + ' | ' + timeRangeLabel()"
+            tone="success"
+          ></lib-status-badge>
+        </div>
+
+        <dl class="detail-grid">
+          <div class="detail-item">
+            <dt>Session</dt>
+            <dd>{{ compactId(vm().selectedSession!.id) }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Class group</dt>
+            <dd>{{ compactId(vm().selectedSession!.classGroupId) }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Subject</dt>
+            <dd>{{ compactId(vm().selectedSession!.subjectId) }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Created</dt>
+            <dd>{{ createdAtLabel() }}</dd>
+          </div>
+        </dl>
+
+        @if (vm().actionNotice) {
+          <lib-panel-state-notice
+            title="Attendance workflow updated"
+            [body]="vm().actionNotice"
+            tone="success"
+          ></lib-panel-state-notice>
+        }
+
+        @if (localErrorMessage()) {
+          <lib-panel-state-notice
+            title="Bulk save blocked"
+            [body]="localErrorMessage()"
+            tone="danger"
+          ></lib-panel-state-notice>
+        }
+
+        @if (vm().markState.message) {
+          <lib-panel-state-notice
+            title="Bulk save failed"
+            [body]="vm().markState.message"
+            tone="danger"
+          ></lib-panel-state-notice>
+        }
+
+        @if (vm().closeState.message) {
+          <lib-panel-state-notice
+            title="Close session failed"
+            [body]="vm().closeState.message"
+            tone="danger"
+          ></lib-panel-state-notice>
+        }
+
+        @if (
+          vm().sessionRecordsState.status !== 'ready' ||
+          (vm().sessionRecordsState.page?.content?.length ?? 0) === 0
+        ) {
+          <lib-panel-state-notice
+            [title]="recordNoticeTitle()"
+            [body]="vm().sessionRecordsState.message"
+            [tone]="recordNoticeTone()"
+          ></lib-panel-state-notice>
+        }
+
+        <form class="grade-editor" [formGroup]="form" (ngSubmit)="saveRecords()">
+          <div class="table-shell">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Status</th>
+                  <th>Reason</th>
+                  <th class="actions-head">Actions</th>
+                </tr>
+              </thead>
+
+              <tbody formArrayName="records">
+                @for (row of recordRows; track $index; let rowIndex = $index) {
+                  <tr [formGroupName]="rowIndex">
+                    <td>
+                      <input
+                        type="text"
+                        formControlName="studentId"
+                        maxlength="26"
+                        placeholder="Student ID"
+                        aria-label="Student ID"
+                        [disabled]="!canEditRows()"
+                      />
+                    </td>
+                    <td>
+                      <select
+                        formControlName="status"
+                        aria-label="Attendance status"
+                        [disabled]="!canEditRows()"
+                      >
+                        @for (option of statusOptions; track option.value) {
+                          <option [value]="option.value">{{ option.label }}</option>
+                        }
+                      </select>
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        formControlName="reason"
+                        maxlength="500"
+                        placeholder="Optional attendance note"
+                        aria-label="Attendance reason"
+                        [disabled]="!canEditRows()"
+                      />
+                    </td>
+                    <td class="actions-cell">
+                      <div class="row-actions">
+                        @if (vm().canReadSummary) {
+                          <button
+                            type="button"
+                            class="ghost-button"
+                            (click)="selectStudentSummary(rowIndex)"
+                          >
+                            Summary
+                          </button>
+                        }
+                        <button
+                          type="button"
+                          class="ghost-button"
+                          (click)="removeRow(rowIndex)"
+                          [disabled]="!canEditRows() || recordRows.length <= 1"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <div class="editor-actions">
+            <div class="secondary-actions">
+              <button
+                type="button"
+                class="ghost-button"
+                (click)="addRow()"
+                [disabled]="!canEditRows()"
+              >
+                Add row
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              class="primary-button"
+              [disabled]="!canEditRows()"
+            >
+              {{ vm().markState.status === 'submitting' ? 'Saving...' : 'Save records' }}
+            </button>
+          </div>
+        </form>
+
+        <lib-pagination-controls
+          [page]="vm().sessionRecordsState.page?.page ?? 0"
+          [size]="vm().sessionRecordsState.page?.size ?? 0"
+          [totalElements]="vm().sessionRecordsState.page?.totalElements ?? 0"
+          [totalPages]="vm().sessionRecordsState.page?.totalPages ?? 0"
+          [disabled]="vm().sessionRecordsState.status === 'loading'"
+          (pageChange)="requestRecordsPage($event)"
+        ></lib-pagination-controls>
+      </div>
+    }
+  </lib-surface-panel>
+
+  <lib-surface-panel
+    eyebrow="attendance / summary"
+    title="Student attendance summary"
+    summary="Use one selected student from the current session to review high-level attendance counts and recent marks without leaving the marking flow."
+    badge="Summary"
+  >
+    @if (vm().studentSummaryState.status !== 'ready') {
+      <lib-panel-state-notice
+        [title]="summaryNoticeTitle()"
+        [body]="vm().studentSummaryState.message"
+        [tone]="summaryNoticeTone()"
+      ></lib-panel-state-notice>
+    }
+
+    @if (vm().studentSummaryState.data; as summary) {
+      <div class="panel-stack">
+        <div class="detail-metadata">
+          <lib-status-badge
+            [label]="'Student ' + compactId(summary.studentId)"
+            tone="accent"
+          ></lib-status-badge>
+          <lib-status-badge
+            [label]="'Total records ' + summary.totalRecords"
+            tone="neutral"
+          ></lib-status-badge>
+          <lib-status-badge
+            [label]="'Absent last 30 days ' + summary.absentLast30Days"
+            tone="warning"
+          ></lib-status-badge>
+        </div>
+
+        <dl class="detail-grid">
+          <div class="detail-item">
+            <dt>Present</dt>
+            <dd>{{ summary.presentCount }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Absent</dt>
+            <dd>{{ summary.absentCount }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Late</dt>
+            <dd>{{ summary.lateCount }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Excused</dt>
+            <dd>{{ summary.excusedCount }}</dd>
+          </div>
+        </dl>
+
+        @if (summary.recentRecords.length > 0) {
+          <div class="table-shell">
+            <table>
+              <thead>
+                <tr>
+                  <th>Recorded</th>
+                  <th>Status</th>
+                  <th>Reason</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                @for (record of summary.recentRecords; track record.id) {
+                  <tr>
+                    <td>
+                      <span class="cell-value">{{ formatDateTime(record.markedAt) }}</span>
+                      <small>{{ formatDate(record.sessionDate) }}</small>
+                    </td>
+                    <td>
+                      <lib-attendance-record-status-badge
+                        [status]="record.status"
+                      ></lib-attendance-record-status-badge>
+                    </td>
+                    <td>
+                      <span class="cell-value">{{ reasonLabel(record) }}</span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    }
+  </lib-surface-panel>
+</section>

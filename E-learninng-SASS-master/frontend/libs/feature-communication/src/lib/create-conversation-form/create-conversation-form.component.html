@@ -1,0 +1,75 @@
+@if (errorMessage()) {
+  <lib-panel-state-notice
+    title="Conversation creation failed"
+    [body]="errorMessage()"
+    tone="danger"
+  ></lib-panel-state-notice>
+}
+
+<form class="conversation-form" [formGroup]="form" (ngSubmit)="submit()">
+  <div class="field-grid">
+    <label class="field">
+      <span>Teacher ID</span>
+      <input
+        type="text"
+        formControlName="teacherId"
+        maxlength="100"
+        placeholder="Teacher participant"
+      />
+      @if (controlInvalid('teacherId')) {
+        <small>Teacher ID is required.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Parent ID</span>
+      <input
+        type="text"
+        formControlName="parentId"
+        maxlength="100"
+        placeholder="Parent participant"
+      />
+      @if (controlInvalid('parentId')) {
+        <small>Parent ID is required.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Student ID</span>
+      <input
+        type="text"
+        formControlName="studentId"
+        maxlength="26"
+        placeholder="Linked student"
+      />
+      @if (controlInvalid('studentId')) {
+        <small>Student ID is required.</small>
+      }
+    </label>
+
+    <label class="field field-full">
+      <span>Subject</span>
+      <input
+        type="text"
+        formControlName="subject"
+        maxlength="500"
+        placeholder="Optional operational subject"
+      />
+      <small>Use a short back-office subject line for easier queue review.</small>
+    </label>
+  </div>
+
+  <div class="action-row">
+    <button type="submit" class="primary-button" [disabled]="submitting()">
+      {{ submitting() ? 'Opening conversation...' : 'Open conversation' }}
+    </button>
+    <button
+      type="button"
+      class="ghost-button"
+      [disabled]="submitting()"
+      (click)="cancel()"
+    >
+      Cancel
+    </button>
+  </div>
+</form>

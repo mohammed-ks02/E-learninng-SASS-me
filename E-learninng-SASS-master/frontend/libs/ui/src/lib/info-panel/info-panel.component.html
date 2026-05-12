@@ -1,0 +1,20 @@
+<article class="info-panel">
+  <div class="panel-header">
+    <h3>{{ title() }}</h3>
+    @if (badge()) {
+      <span class="panel-badge">{{ badge() }}</span>
+    }
+  </div>
+
+  @if (body()) {
+    <p class="panel-body">{{ body() }}</p>
+  }
+
+  @if (bullets().length) {
+    <ul class="panel-list">
+      @for (bullet of bullets(); track bullet) {
+        <li>{{ bullet }}</li>
+      }
+    </ul>
+  }
+</article>

@@ -1,0 +1,6 @@
+spring:
+  cloud:
+    gateway:
+      redis:
+        enabled: false
+      default-filters: []

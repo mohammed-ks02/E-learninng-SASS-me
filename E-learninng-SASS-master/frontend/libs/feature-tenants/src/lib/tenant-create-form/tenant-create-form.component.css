@@ -1,0 +1,93 @@
+:host {
+  display: block;
+}
+
+.tenant-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.form-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.field {
+  display: grid;
+  gap: 0.45rem;
+  color: rgba(15, 23, 42, 0.88);
+  font-weight: 600;
+}
+
+.field span {
+  font-size: 0.84rem;
+  letter-spacing: 0.03em;
+}
+
+.field input {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 0.95rem;
+  background: rgba(255, 255, 255, 0.92);
+  color: rgba(15, 23, 42, 0.96);
+}
+
+.field small {
+  color: #b91c1c;
+  font-size: 0.77rem;
+  line-height: 1.4;
+}
+
+.slug-field {
+  display: grid;
+  gap: 0.7rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.footnote {
+  margin: 0;
+  color: rgba(15, 23, 42, 0.64);
+  line-height: 1.55;
+}
+
+button {
+  border: none;
+  border-radius: 999px;
+  padding: 0.75rem 1.1rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.primary {
+  background: linear-gradient(135deg, #0f766e, #0f172a);
+  color: #fff;
+}
+
+.ghost {
+  background: rgba(15, 23, 42, 0.06);
+  color: #0f172a;
+}
+
+@media (max-width: 720px) {
+  .slug-field,
+  .action-row {
+    grid-template-columns: 1fr;
+    display: grid;
+  }
+}

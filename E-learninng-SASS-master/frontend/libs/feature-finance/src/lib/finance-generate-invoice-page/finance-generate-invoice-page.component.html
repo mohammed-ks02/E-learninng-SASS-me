@@ -1,0 +1,28 @@
+<section class="generate-page">
+  @if (vm().actionNotice) {
+    <lib-panel-state-notice
+      title="Finance workflow updated"
+      [body]="vm().actionNotice"
+      tone="success"
+    ></lib-panel-state-notice>
+  }
+
+  <lib-surface-panel
+    eyebrow="finance-service / invoices"
+    title="Generate invoice"
+    summary="Issue one invoice from the existing finance contract. SCHOOL_ADMIN can generate invoices, while invoice queue follow-up and payment capture remain accounting-owned."
+    badge="Generation"
+  >
+    <div class="generate-stack">
+      <p class="page-note">
+        Use backend identifiers directly until dedicated lookup endpoints are added. The form keeps idempotency optional so retries do not create duplicate invoices.
+      </p>
+
+      <lib-generate-invoice-form
+        [submitting]="vm().generateInvoiceState.status === 'submitting'"
+        [errorMessage]="vm().generateInvoiceState.message"
+        (submitted)="generateInvoice($event)"
+      ></lib-generate-invoice-form>
+    </div>
+  </lib-surface-panel>
+</section>

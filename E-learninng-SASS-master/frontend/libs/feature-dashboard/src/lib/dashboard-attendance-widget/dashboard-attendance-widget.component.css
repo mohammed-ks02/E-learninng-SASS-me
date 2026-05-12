@@ -1,0 +1,88 @@
+:host {
+  display: block;
+}
+
+.attendance-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at top right, rgba(245, 158, 11, 0.16), transparent 40%),
+    rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.attendance-summary div {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.summary-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(15, 23, 42, 0.52);
+}
+
+.attendance-summary strong {
+  font-size: 1.15rem;
+  color: rgba(15, 23, 42, 0.95);
+}
+
+.attendance-list {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.attendance-item {
+  display: block;
+  padding: 0.95rem 1rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  text-decoration: none;
+  color: inherit;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+}
+
+.attendance-item.linked:hover {
+  transform: translateY(-1px);
+  border-color: rgba(245, 158, 11, 0.22);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+}
+
+.item-copy {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.item-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.item-heading strong {
+  font-size: 0.95rem;
+  color: rgba(15, 23, 42, 0.94);
+}
+
+.item-copy p,
+.item-copy small {
+  margin: 0;
+}
+
+.item-copy p {
+  color: rgba(15, 23, 42, 0.76);
+}
+
+.item-copy small {
+  color: rgba(15, 23, 42, 0.58);
+}

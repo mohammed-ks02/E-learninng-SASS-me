@@ -1,0 +1,76 @@
+<lib-surface-panel
+  [eyebrow]="eyebrow()"
+  [title]="title()"
+  [badge]="badge()"
+  [summary]="state().status === 'ready' ? state().data?.summary ?? '' : ''"
+>
+  @switch (state().status) {
+    @case ('loading') {
+      <lib-panel-state-notice
+        title="Loading attendance"
+        [body]="state().message"
+        tone="accent"
+      ></lib-panel-state-notice>
+    }
+    @case ('error') {
+      <lib-panel-state-notice
+        title="Attendance unavailable"
+        [body]="state().message"
+        tone="danger"
+      ></lib-panel-state-notice>
+    }
+    @case ('empty') {
+      <lib-panel-state-notice
+        title="No sessions yet"
+        [body]="state().message"
+        tone="neutral"
+      ></lib-panel-state-notice>
+    }
+    @case ('ready') {
+      <div class="attendance-summary">
+        <div>
+          <span class="summary-label">Sessions today</span>
+          <strong>{{ state().data?.sessionsCountLabel }}</strong>
+        </div>
+        <lib-status-badge
+          [label]="state().data?.coverageLabel ?? 'Unavailable'"
+          tone="warning"
+        ></lib-status-badge>
+      </div>
+
+      <div class="attendance-list">
+        @for (item of state().data?.items ?? []; track item.id) {
+          @if (hasRoute(item)) {
+            <a class="attendance-item linked" [routerLink]="['/', item.routePath]">
+              <div class="item-copy">
+                <div class="item-heading">
+                  <strong>{{ item.title }}</strong>
+                  <lib-status-badge
+                    [label]="item.badge"
+                    [tone]="item.tone"
+                  ></lib-status-badge>
+                </div>
+                <p>{{ item.schedule }}</p>
+                <small>{{ item.meta }}</small>
+              </div>
+            </a>
+          } @else {
+            <article class="attendance-item">
+              <div class="item-copy">
+                <div class="item-heading">
+                  <strong>{{ item.title }}</strong>
+                  <lib-status-badge
+                    [label]="item.badge"
+                    [tone]="item.tone"
+                  ></lib-status-badge>
+                </div>
+                <p>{{ item.schedule }}</p>
+                <small>{{ item.meta }}</small>
+              </div>
+            </article>
+          }
+        }
+      </div>
+    }
+  }
+</lib-surface-panel>

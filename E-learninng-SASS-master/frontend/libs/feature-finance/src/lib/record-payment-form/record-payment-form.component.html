@@ -1,0 +1,91 @@
+@if (errorMessage()) {
+  <lib-panel-state-notice
+    title="Payment recording failed"
+    [body]="errorMessage()"
+    tone="danger"
+  ></lib-panel-state-notice>
+}
+
+@if (invoice()) {
+  <lib-panel-state-notice
+    title="Receipt handling"
+    body="Receipt generation continues asynchronously after the payment is recorded, so the UI does not wait on receipt media creation before completing the workflow."
+    tone="accent"
+  ></lib-panel-state-notice>
+}
+
+<form class="payment-form" [formGroup]="form" (ngSubmit)="submit()">
+  <div class="field-grid">
+    <label class="field">
+      <span>Amount</span>
+      <input type="number" min="0.01" step="0.01" formControlName="amount" />
+      <small>
+        @if (invoice()) {
+          Outstanding {{ amountPreview() }} against the selected invoice.
+        } @else {
+          Enter the received amount.
+        }
+      </small>
+      @if (controlInvalid('amount')) {
+        <small>Amount must be greater than 0.00.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Currency</span>
+      <select formControlName="currency">
+        @for (currency of currencies; track currency) {
+          <option [value]="currency">{{ currency }}</option>
+        }
+      </select>
+      <small>Must match the selected invoice currency.</small>
+    </label>
+
+    <label class="field">
+      <span>Method</span>
+      <select formControlName="method">
+        @for (method of methods; track method) {
+          <option [value]="method">{{ method }}</option>
+        }
+      </select>
+      <small>Allowed backend payment methods only.</small>
+    </label>
+
+    <label class="field">
+      <span>Paid at</span>
+      <input type="datetime-local" formControlName="paidAt" />
+      @if (controlInvalid('paidAt')) {
+        <small>Payment timestamp is required.</small>
+      }
+    </label>
+
+    <label class="field field-full">
+      <span>Reference</span>
+      <input
+        type="text"
+        formControlName="reference"
+        maxlength="100"
+        placeholder="Optional receipt, transfer, or check reference"
+      />
+      <small>Optional external reference kept with the finance payment record.</small>
+    </label>
+  </div>
+
+  <div class="action-row">
+    <button
+      type="submit"
+      class="primary-button"
+      [disabled]="submitting() || !invoice()"
+    >
+      {{ submitting() ? 'Recording payment...' : 'Record payment' }}
+    </button>
+    <button
+      type="button"
+      class="ghost-button"
+      [disabled]="submitting()"
+      (click)="cancel()"
+    >
+      Cancel
+    </button>
+  </div>
+</form>

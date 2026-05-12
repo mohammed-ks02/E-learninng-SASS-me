@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+.create-stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.session-note {
+  margin: 0;
+  color: rgba(15, 23, 42, 0.72);
+  line-height: 1.6;
+}

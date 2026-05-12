@@ -1,0 +1,196 @@
+<section class="report-cards-page">
+  <section class="control-strip">
+    <form class="filter-form" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+      <label class="context-field">
+        <span>Student ID</span>
+        <input
+          type="text"
+          formControlName="studentId"
+          maxlength="26"
+          placeholder="Optional student filter"
+        />
+      </label>
+
+      <div class="filter-actions">
+        <button type="submit" class="secondary-button">Apply filter</button>
+        <button type="button" class="ghost-button" (click)="resetFilters()">
+          Reset
+        </button>
+      </div>
+    </form>
+
+    @if (vm().canGenerateReportCards) {
+      <button type="button" class="primary-button" (click)="openGenerateDrawer()">
+        Generate report card
+      </button>
+    }
+  </section>
+
+  @if (vm().actionNotice) {
+    <lib-panel-state-notice
+      title="Learning workflow updated"
+      [body]="vm().actionNotice"
+      tone="success"
+    ></lib-panel-state-notice>
+  }
+
+  @if (vm().pdfState.message) {
+    <lib-panel-state-notice
+      title="PDF access failed"
+      [body]="vm().pdfState.message"
+      tone="danger"
+    ></lib-panel-state-notice>
+  }
+
+  <lib-surface-panel
+    eyebrow="learning-service / report-cards"
+    title="Report cards"
+    summary="Report-card generation, publication, and PDF access stay separate from the teacher-owned assessment workflow."
+    badge="Report cards"
+  >
+    <div class="table-state-stack">
+      @if (
+        vm().reportCardsState.status !== 'ready' ||
+        (vm().reportCardsState.page?.content?.length ?? 0) === 0
+      ) {
+        <lib-panel-state-notice
+          [title]="noticeTitle()"
+          [body]="vm().reportCardsState.message"
+          [tone]="noticeTone()"
+        ></lib-panel-state-notice>
+      }
+
+      @if ((vm().reportCardsState.page?.content?.length ?? 0) > 0) {
+        <div class="table-shell">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Term</th>
+                <th>Status</th>
+                <th>Average</th>
+                <th class="actions-head">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (
+                reportCard of vm().reportCardsState.page?.content ?? [];
+                track reportCard.id
+              ) {
+                <tr>
+                  <td>
+                    <span class="cell-value">{{ compactId(reportCard.studentId) }}</span>
+                    <small>
+                      Year {{ compactId(reportCard.academicYearId) }} | Generated
+                      {{ generatedAtLabel(reportCard) }}
+                    </small>
+                    <small>Created {{ createdAtLabel(reportCard) }}</small>
+                  </td>
+                  <td>
+                    <span class="cell-value">{{ termLabel(reportCard) }}</span>
+                    <small>Media {{ compactId(reportCard.pdfMediaId) }}</small>
+                  </td>
+                  <td>
+                    <lib-learning-report-card-status-badge
+                      [published]="reportCard.published"
+                    ></lib-learning-report-card-status-badge>
+                  </td>
+                  <td>
+                    <span class="cell-value">{{ averageLabel(reportCard) }}</span>
+                  </td>
+                  <td class="actions-cell">
+                    <div class="row-actions">
+                      <button
+                        type="button"
+                        class="ghost-button"
+                        (click)="openPdf(reportCard.id)"
+                        [disabled]="vm().pdfState.status === 'submitting'"
+                      >
+                        PDF
+                      </button>
+
+                      @if (vm().canPublishReportCards && !reportCard.published) {
+                        <button
+                          type="button"
+                          class="primary-inline-button"
+                          (click)="openPublishDrawer(reportCard)"
+                        >
+                          Publish
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <lib-pagination-controls
+        [page]="vm().reportCardsState.page?.page ?? 0"
+        [size]="vm().reportCardsState.page?.size ?? 0"
+        [totalElements]="vm().reportCardsState.page?.totalElements ?? 0"
+        [totalPages]="vm().reportCardsState.page?.totalPages ?? 0"
+        [disabled]="vm().reportCardsState.status === 'loading'"
+        (pageChange)="requestPage($event)"
+      ></lib-pagination-controls>
+    </div>
+  </lib-surface-panel>
+
+  <lib-drawer-panel
+    [open]="activeDrawer() === 'generate'"
+    title="Generate report card"
+    summary="Generation aggregates published grades for one student and academic year. The PDF is produced by the backend and retrieved later through the media URL."
+    (closed)="closeDrawer()"
+  >
+    <lib-learning-report-card-form
+      [submitting]="vm().generateReportCardState.status === 'submitting'"
+      [errorMessage]="vm().generateReportCardState.message"
+      (submitted)="generateReportCard($event)"
+      (cancelRequested)="closeDrawer()"
+    ></lib-learning-report-card-form>
+  </lib-drawer-panel>
+
+  <lib-drawer-panel
+    [open]="activeDrawer() === 'publish'"
+    title="Publish report card"
+    summary="Publishing makes the generated report card visible to downstream consumers under the existing backend policy."
+    size="narrow"
+    (closed)="closeDrawer()"
+  >
+    <div class="confirm-stack">
+      @if (vm().publishReportCardState.message) {
+        <lib-panel-state-notice
+          title="Report-card publish failed"
+          [body]="vm().publishReportCardState.message"
+          tone="danger"
+        ></lib-panel-state-notice>
+      }
+
+      <p>
+        Report card {{ compactId(pendingPublishReportCard()?.id) }} for student
+        {{ compactId(pendingPublishReportCard()?.studentId) }} will be published.
+      </p>
+
+      <div class="confirm-actions">
+        <button type="button" class="ghost-button" (click)="closeDrawer()">
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="primary-button"
+          (click)="publishReportCard()"
+          [disabled]="vm().publishReportCardState.status === 'submitting'"
+        >
+          {{
+            vm().publishReportCardState.status === 'submitting'
+              ? 'Publishing...'
+              : 'Confirm publish'
+          }}
+        </button>
+      </div>
+    </div>
+  </lib-drawer-panel>
+</section>

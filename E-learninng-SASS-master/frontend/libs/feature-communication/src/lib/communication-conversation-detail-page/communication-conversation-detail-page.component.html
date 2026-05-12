@@ -1,0 +1,113 @@
+<section class="conversation-detail-page">
+  <section class="detail-toolbar">
+    <div class="detail-copy">
+      <p class="eyebrow">Conversation detail</p>
+      <h3>{{ conversationTitle() }}</h3>
+      <p class="summary">
+        @if (selectedConversation(); as conversation) {
+          Student {{ compactId(conversation.studentId) }} | Teacher
+          {{ compactId(conversation.teacherId) }} | Parent
+          {{ compactId(conversation.parentId) }}
+        } @else {
+          Select one conversation from the queue.
+        }
+      </p>
+    </div>
+
+    @if (vm().selectedConversationId) {
+      <button type="button" class="ghost-button" (click)="close()">
+        Clear selection
+      </button>
+    }
+  </section>
+
+  @if (vm().actionNotice) {
+    <lib-panel-state-notice
+      title="Conversation updated"
+      [body]="vm().actionNotice"
+      tone="success"
+    ></lib-panel-state-notice>
+  }
+
+  <lib-surface-panel
+    eyebrow="comm-service / messages"
+    [title]="conversationTitle()"
+    summary="Conversation messages remain in a back-office inspection layout rather than a consumer chat surface, with teacher replies separated from queue review."
+    badge="Thread"
+  >
+    <div class="detail-stack">
+      @if (
+        vm().messagesState.status !== 'ready' ||
+        (vm().messagesState.page?.content?.length ?? 0) === 0
+      ) {
+        <lib-panel-state-notice
+          [title]="noticeTitle()"
+          [body]="vm().messagesState.message"
+          [tone]="noticeTone()"
+        ></lib-panel-state-notice>
+      }
+
+      @if (messageItems().length > 0) {
+        <div class="message-list">
+          @for (message of messageItems(); track message.id) {
+            <article class="message-card">
+              <header class="message-head">
+                <div class="message-meta">
+                  <lib-status-badge
+                    [label]="senderLabel(message.senderRole)"
+                    [tone]="senderTone(message.senderRole)"
+                  ></lib-status-badge>
+                  <span class="sender-id">{{ compactId(message.senderId) }}</span>
+                </div>
+                <time>{{ createdAtLabel(message.createdAt) }}</time>
+              </header>
+
+              <p class="message-body">{{ message.body }}</p>
+
+              <footer class="message-foot">
+                @if (message.mediaId) {
+                  <span>Media {{ compactId(message.mediaId) }}</span>
+                }
+                @if (message.readAt) {
+                  <span>Read {{ createdAtLabel(message.readAt) }}</span>
+                } @else {
+                  <span>Unread</span>
+                }
+              </footer>
+            </article>
+          }
+        </div>
+      }
+
+      <lib-pagination-controls
+        [page]="vm().messagesState.page?.page ?? 0"
+        [size]="vm().messagesState.page?.size ?? 0"
+        [totalElements]="vm().messagesState.page?.totalElements ?? 0"
+        [totalPages]="vm().messagesState.page?.totalPages ?? 0"
+        [disabled]="vm().messagesState.status === 'loading'"
+        (pageChange)="requestMessagesPage($event)"
+      ></lib-pagination-controls>
+    </div>
+  </lib-surface-panel>
+
+  @if (vm().canSendMessages) {
+    <lib-surface-panel
+      eyebrow="comm-service / reply"
+      title="Post message"
+      summary="Teachers can post operational replies to conversations where they are the participant teacher."
+      badge="Teacher action"
+    >
+      <lib-create-message-form
+        [submitting]="vm().createMessageState.status === 'submitting'"
+        [errorMessage]="vm().createMessageState.message"
+        (submitted)="sendMessage($event)"
+      ></lib-create-message-form>
+    </lib-surface-panel>
+  } @else if (vm().selectedConversationId) {
+    <lib-panel-state-notice
+      title="Read-only conversation"
+      body="This conversation is visible for review, but message posting from school-web is limited to the teacher participant."
+      tone="neutral"
+    ></lib-panel-state-notice>
+  }
+</section>

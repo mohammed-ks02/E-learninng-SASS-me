@@ -1,0 +1,66 @@
+<lib-status-badge
+  [label]="canFilterTenant() ? 'Tenant filter enabled' : 'Tenant scoped'"
+  [tone]="canFilterTenant() ? 'accent' : 'neutral'"
+></lib-status-badge>
+
+@if (!canFilterTenant() && lockedTenantId()) {
+  <lib-status-badge
+    [label]="'Locked to ' + lockedTenantId()"
+    tone="success"
+  ></lib-status-badge>
+}
+
+<form class="filter-form" [formGroup]="form" (ngSubmit)="submit()">
+  <div class="field-grid">
+    @if (canFilterTenant()) {
+      <label class="field">
+        <span>Tenant id</span>
+        <input type="text" formControlName="tenantId" placeholder="01ARZ3..." />
+      </label>
+    }
+
+    <label class="field">
+      <span>Actor id</span>
+      <input type="text" formControlName="actorId" placeholder="actor-1" />
+    </label>
+
+    <label class="field">
+      <span>Action</span>
+      <input type="text" formControlName="action" placeholder="PROFILE_UPDATED" />
+    </label>
+
+    <label class="field">
+      <span>Entity type</span>
+      <input type="text" formControlName="entityType" placeholder="Invoice" />
+    </label>
+
+    <label class="field">
+      <span>Entity id</span>
+      <input type="text" formControlName="entityId" placeholder="01ARZ3..." />
+    </label>
+
+    <label class="field">
+      <span>Correlation id</span>
+      <input
+        type="text"
+        formControlName="correlationId"
+        placeholder="01ARZ3..."
+      />
+    </label>
+
+    <label class="field">
+      <span>From</span>
+      <input type="datetime-local" formControlName="from" />
+    </label>
+
+    <label class="field">
+      <span>To</span>
+      <input type="datetime-local" formControlName="to" />
+    </label>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="primary-button">Search audit logs</button>
+    <button type="button" class="ghost-button" (click)="clear()">Clear filters</button>
+  </div>
+</form>

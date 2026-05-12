@@ -1,0 +1,109 @@
+<section class="conversations-page">
+  <section class="control-strip">
+    <div class="control-copy">
+      <p class="eyebrow">Conversation workspace</p>
+      <h3>Teacher and admin review</h3>
+    </div>
+
+    @if (vm().canCreateConversations) {
+      <button type="button" class="primary-button" (click)="openCreateDrawer()">
+        Open conversation
+      </button>
+    }
+  </section>
+
+  @if (vm().actionNotice) {
+    <lib-panel-state-notice
+      title="Conversation state updated"
+      [body]="vm().actionNotice"
+      tone="success"
+    ></lib-panel-state-notice>
+  }
+
+  <section class="split-layout">
+    <lib-surface-panel
+      eyebrow="comm-service / conversations"
+      title="Conversations"
+      summary="Paginated parent-teacher conversations visible to the current school role."
+      badge="Queue"
+    >
+      <div class="list-stack">
+        @if (
+          vm().conversationsState.status !== 'ready' ||
+          (vm().conversationsState.page?.content?.length ?? 0) === 0
+        ) {
+          <lib-panel-state-notice
+            [title]="noticeTitle()"
+            [body]="vm().conversationsState.message"
+            [tone]="noticeTone()"
+          ></lib-panel-state-notice>
+        }
+
+        @if ((vm().conversationsState.page?.content?.length ?? 0) > 0) {
+          <div class="conversation-list">
+            @for (
+              conversation of vm().conversationsState.page?.content ?? [];
+              track conversation.id
+            ) {
+              <button
+                type="button"
+                class="conversation-row"
+                [class.active]="conversation.id === vm().selectedConversationId"
+                (click)="openConversation(conversation)"
+              >
+                <span class="row-title">{{ conversationTitle(conversation) }}</span>
+                <small>
+                  Student {{ compactId(conversation.studentId) }} | Teacher
+                  {{ compactId(conversation.teacherId) }}
+                </small>
+                <small>Last activity {{ lastMessageLabel(conversation) }}</small>
+              </button>
+            }
+          </div>
+        }
+
+        <lib-pagination-controls
+          [page]="vm().conversationsState.page?.page ?? 0"
+          [size]="vm().conversationsState.page?.size ?? 0"
+          [totalElements]="vm().conversationsState.page?.totalElements ?? 0"
+          [totalPages]="vm().conversationsState.page?.totalPages ?? 0"
+          [disabled]="vm().conversationsState.status === 'loading'"
+          (pageChange)="requestPage($event)"
+        ></lib-pagination-controls>
+      </div>
+    </lib-surface-panel>
+
+    @if (vm().selectedConversationId) {
+      <lib-communication-conversation-detail-page
+        (closeRequested)="clearConversation()"
+      ></lib-communication-conversation-detail-page>
+    } @else {
+      <lib-surface-panel
+        eyebrow="comm-service / detail"
+        title="Conversation detail"
+        summary="Select one conversation from the left queue to inspect messages and available teacher actions."
+        badge="Split view"
+      >
+        <lib-panel-state-notice
+          title="No conversation selected"
+          body="The right pane stays focused on one conversation at a time so school users can review message history without losing the queue."
+          tone="accent"
+        ></lib-panel-state-notice>
+      </lib-surface-panel>
+    }
+  </section>
+
+  <lib-drawer-panel
+    [open]="createDrawerOpen()"
+    title="Open conversation"
+    summary="Teachers can open or return an existing conversation by linking the teacher, parent, and student identifiers."
+    (closed)="closeCreateDrawer()"
+  >
+    <lib-create-conversation-form
+      [submitting]="vm().createConversationState.status === 'submitting'"
+      [errorMessage]="vm().createConversationState.message"
+      (submitted)="createConversation($event)"
+      (cancelRequested)="closeCreateDrawer()"
+    ></lib-create-conversation-form>
+  </lib-drawer-panel>
+</section>

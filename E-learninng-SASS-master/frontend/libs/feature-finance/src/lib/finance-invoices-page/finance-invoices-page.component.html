@@ -1,0 +1,103 @@
+<section class="invoices-page">
+  <section class="control-strip">
+    <form class="filter-form" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+      <label class="context-field">
+        <span>Student ID</span>
+        <input
+          type="text"
+          formControlName="studentId"
+          maxlength="26"
+          placeholder="Optional student filter"
+        />
+      </label>
+
+      <div class="filter-actions">
+        <button type="submit" class="secondary-button">Apply filter</button>
+        <button type="button" class="ghost-button" (click)="resetFilters()">
+          Reset
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <lib-surface-panel
+    eyebrow="finance-service / invoices"
+    title="Invoices"
+    summary="Accounting queue for tenant invoices, invoice detail, and payment follow-up. Payments remain invoice-scoped instead of being exposed as a loose global resource."
+    badge="Accounting"
+  >
+    <div class="table-state-stack">
+      @if (
+        vm().invoicesState.status !== 'ready' ||
+        (vm().invoicesState.page?.content?.length ?? 0) === 0
+      ) {
+        <lib-panel-state-notice
+          [title]="noticeTitle()"
+          [body]="vm().invoicesState.message"
+          [tone]="noticeTone()"
+        ></lib-panel-state-notice>
+      }
+
+      @if ((vm().invoicesState.page?.content?.length ?? 0) > 0) {
+        <div class="table-shell">
+          <table>
+            <thead>
+              <tr>
+                <th>Invoice</th>
+                <th>Status</th>
+                <th>Amounts</th>
+                <th class="actions-head">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (invoice of vm().invoicesState.page?.content ?? []; track invoice.id) {
+                <tr>
+                  <td>
+                    <span class="cell-value">{{ compactId(invoice.id) }}</span>
+                    <small>
+                      Student {{ compactId(invoice.studentId) }} | Parent
+                      {{ compactId(invoice.parentId) }}
+                    </small>
+                    <small>
+                      Fee plan {{ compactId(invoice.feePlanId) }} | Due
+                      {{ dueDateLabel(invoice) }} | Issued {{ issuedAtLabel(invoice) }}
+                    </small>
+                  </td>
+                  <td>
+                    <lib-invoice-status-badge
+                      [status]="invoice.status"
+                    ></lib-invoice-status-badge>
+                  </td>
+                  <td>
+                    <span class="cell-value">{{ amountLabel(invoice) }}</span>
+                    <small>Paid {{ totalPaidLabel(invoice) }}</small>
+                    <small>Outstanding {{ outstandingLabel(invoice) }}</small>
+                  </td>
+                  <td class="actions-cell">
+                    <button
+                      type="button"
+                      class="primary-inline-button"
+                      (click)="openInvoice(invoice.id)"
+                    >
+                      Detail
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <lib-pagination-controls
+        [page]="vm().invoicesState.page?.page ?? 0"
+        [size]="vm().invoicesState.page?.size ?? 0"
+        [totalElements]="vm().invoicesState.page?.totalElements ?? 0"
+        [totalPages]="vm().invoicesState.page?.totalPages ?? 0"
+        [disabled]="vm().invoicesState.status === 'loading'"
+        (pageChange)="requestPage($event)"
+      ></lib-pagination-controls>
+    </div>
+  </lib-surface-panel>
+</section>

@@ -1,0 +1,53 @@
+<section class="workspace-shell">
+  <header class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">{{ pageEyebrow() }}</p>
+      <div class="title-row">
+        <h1>{{ pageTitle() }}</h1>
+        <lib-status-badge [label]="pageBadge()" tone="accent" />
+      </div>
+      <p class="summary">{{ viewSummary() }}</p>
+      <p class="meta">{{ vm().roleLabel }} · {{ vm().actorLabel }} · {{ vm().lastUpdatedLabel }}</p>
+    </div>
+
+    <button type="button" class="refresh-button" (click)="refresh()">
+      Refresh
+    </button>
+  </header>
+
+  <div class="metric-grid">
+    @for (metric of metrics(); track metric.label) {
+      <lib-stat-card
+        [label]="metric.label"
+        [value]="metric.value"
+        [note]="metric.note"
+      />
+    }
+  </div>
+
+  <lib-segmented-tabs
+    [tabs]="tabs()"
+    [activeId]="activeView()"
+    (tabChange)="changeView($event)"
+  />
+
+  @if (activeView() === 'create') {
+    <lib-tenant-create-form
+      [submitting]="vm().createState.status === 'submitting'"
+      [errorMessage]="vm().createState.status === 'error' ? vm().createState.message : ''"
+      (submitted)="createTenant($event)"
+    />
+  } @else {
+    <lib-tenant-detail-page
+      [selectedTenantId]="vm().selectedTenantId"
+      [detailState]="vm().detailState"
+      [statusState]="vm().statusState"
+      [recentTenants]="vm().recentTenants"
+      [actionNotice]="vm().actionNotice"
+      (tenantRequested)="openTenant($event)"
+      (refreshRequested)="refresh()"
+      (statusSubmitted)="updateTenantStatus($event)"
+      (auditRequested)="openAudit($event)"
+    />
+  }
+</section>

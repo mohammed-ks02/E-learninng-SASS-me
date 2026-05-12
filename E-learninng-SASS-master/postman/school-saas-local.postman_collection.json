@@ -1,0 +1,794 @@
+{
+  "info": {
+    "_postman_id": "b97a6570-7ab2-4efe-a27e-f9aa282c73c4",
+    "name": "School SaaS Local",
+    "description": "Minimal local Postman collection for the School SaaS demo stack. Run requests in the order documented in postman/README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8090"
+    },
+    {
+      "key": "keycloak_base_url",
+      "value": "http://127.0.0.1:8080"
+    },
+    {
+      "key": "realm",
+      "value": "school-saas"
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "super_access_token",
+      "value": ""
+    },
+    {
+      "key": "school_admin_access_token",
+      "value": ""
+    },
+    {
+      "key": "teacher_access_token",
+      "value": ""
+    },
+    {
+      "key": "parent_access_token",
+      "value": ""
+    },
+    {
+      "key": "active_actor",
+      "value": ""
+    },
+    {
+      "key": "created_tenant_id",
+      "value": ""
+    },
+    {
+      "key": "academic_year_id",
+      "value": ""
+    },
+    {
+      "key": "level_id",
+      "value": ""
+    },
+    {
+      "key": "class_group_id",
+      "value": ""
+    },
+    {
+      "key": "subject_id",
+      "value": ""
+    },
+    {
+      "key": "fee_plan_id",
+      "value": ""
+    },
+    {
+      "key": "announcement_id",
+      "value": ""
+    },
+    {
+      "key": "last_correlation_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "00 Health",
+      "item": [
+        {
+          "name": "Gateway Health",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/actuator/health",
+            "description": "Quick smoke test for the API gateway."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Gateway is healthy\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().status).to.eql(\"UP\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Auth",
+      "auth": {
+        "type": "noauth"
+      },
+      "item": [
+        {
+          "name": "Get SUPER_ADMIN Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{super_client_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "{{super_username}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{super_password}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{keycloak_base_url}}/realms/{{realm}}/protocol/openid-connect/token",
+            "description": "Uses the seeded SUPER_ADMIN account from the imported Keycloak realm."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SUPER_ADMIN token received\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set(\"access_token\", json.access_token);",
+                  "  pm.collectionVariables.set(\"super_access_token\", json.access_token);",
+                  "  pm.collectionVariables.set(\"active_actor\", \"SUPER_ADMIN\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get SCHOOL_ADMIN Token (Alpha)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{school_client_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "{{school_admin_username}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{school_admin_password}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{keycloak_base_url}}/realms/{{realm}}/protocol/openid-connect/token",
+            "description": "Admin token for tenant_alpha. The gateway will inject X-Tenant-Id from this JWT."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SCHOOL_ADMIN token received\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set(\"access_token\", json.access_token);",
+                  "  pm.collectionVariables.set(\"school_admin_access_token\", json.access_token);",
+                  "  pm.collectionVariables.set(\"active_actor\", \"SCHOOL_ADMIN\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get TEACHER Token (Alpha)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{school_client_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "{{teacher_username}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{teacher_password}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{keycloak_base_url}}/realms/{{realm}}/protocol/openid-connect/token"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TEACHER token received\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set(\"access_token\", json.access_token);",
+                  "  pm.collectionVariables.set(\"teacher_access_token\", json.access_token);",
+                  "  pm.collectionVariables.set(\"active_actor\", \"TEACHER\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get PARENT Token (Alpha)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{school_client_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "{{parent_username}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{parent_password}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{keycloak_base_url}}/realms/{{realm}}/protocol/openid-connect/token"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"PARENT token received\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set(\"access_token\", json.access_token);",
+                  "  pm.collectionVariables.set(\"parent_access_token\", json.access_token);",
+                  "  pm.collectionVariables.set(\"active_actor\", \"PARENT\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Tenant Setup",
+      "item": [
+        {
+          "name": "Create Tenant (SUPER_ADMIN)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{super_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Tenant {{$timestamp}}\",\n  \"slug\": \"postman-tenant-{{$timestamp}}\",\n  \"plan\": \"STANDARD\",\n  \"contactEmail\": \"postman+{{$timestamp}}@example.com\"\n}"
+            },
+            "url": "{{base_url}}/api/tenant/v1/tenants",
+            "description": "Run after Get SUPER_ADMIN Token. This is independent from tenant_alpha and useful to validate the operator flow."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Tenant created\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set(\"created_tenant_id\", json.id || \"\");",
+                  "  pm.collectionVariables.set(\"last_correlation_id\", pm.response.headers.get(\"X-Correlation-Id\") || \"\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Academic Year (Alpha)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{school_admin_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"AY {{$timestamp}}\",\n  \"startDate\": \"2026-09-01\",\n  \"endDate\": \"2027-06-30\",\n  \"active\": true\n}"
+            },
+            "url": "{{base_url}}/api/tenant/v1/academic-years",
+            "description": "Run after Get SCHOOL_ADMIN Token (Alpha)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Academic year created\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set(\"academic_year_id\", json.id || \"\");",
+                  "  pm.collectionVariables.set(\"last_correlation_id\", pm.response.headers.get(\"X-Correlation-Id\") || \"\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Level (Alpha)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{school_admin_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Grade {{$randomInt}}\",\n  \"orderIndex\": 1\n}"
+            },
+            "url": "{{base_url}}/api/tenant/v1/academic-years/{{academic_year_id}}/levels"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Level created\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set(\"level_id\", json.id || \"\");",
+                  "  pm.collectionVariables.set(\"last_correlation_id\", pm.response.headers.get(\"X-Correlation-Id\") || \"\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Class Group (Alpha)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{school_admin_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Class {{$randomInt}}\",\n  \"capacity\": 30,\n  \"room\": \"A1\"\n}"
+            },
+            "url": "{{base_url}}/api/tenant/v1/levels/{{level_id}}/classes"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Class group created\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set(\"class_group_id\", json.id || \"\");",
+                  "  pm.collectionVariables.set(\"last_correlation_id\", pm.response.headers.get(\"X-Correlation-Id\") || \"\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Subject (Alpha)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{school_admin_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mathematics {{$randomInt}}\",\n  \"code\": \"SUB{{$randomInt}}\",\n  \"coefficient\": 1.00\n}"
+            },
+            "url": "{{base_url}}/api/tenant/v1/academic-years/{{academic_year_id}}/subjects"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Subject created\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set(\"subject_id\", json.id || \"\");",
+                  "  pm.collectionVariables.set(\"last_correlation_id\", pm.response.headers.get(\"X-Correlation-Id\") || \"\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Fee Plan (Alpha)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{school_admin_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"academicYearId\": \"{{academic_year_id}}\",\n  \"name\": \"Tuition {{$timestamp}}\",\n  \"description\": \"Created from Postman\",\n  \"amount\": 1500.00,\n  \"currency\": \"MAD\",\n  \"applicableTo\": \"ALL\",\n  \"dueDate\": \"2026-10-01\"\n}"
+            },
+            "url": "{{base_url}}/api/finance/v1/fee-plans"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Fee plan created\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set(\"fee_plan_id\", json.id || \"\");",
+                  "  pm.collectionVariables.set(\"last_correlation_id\", pm.response.headers.get(\"X-Correlation-Id\") || \"\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Communication",
+      "item": [
+        {
+          "name": "Create Announcement (Teacher Alpha)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{teacher_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{$guid}}"
+              }
+            ],
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"scope\": \"CLASS\",\n  \"targetClassId\": \"{{class_group_id}}\",\n  \"title\": \"Postman announcement {{$timestamp}}\",\n  \"body\": \"Manual API test from Postman.\"\n}"
+              },
+              "url": "{{base_url}}/api/comm/v1/announcements",
+              "description": "Run after Get TEACHER Token (Alpha). Teachers are restricted to class announcements."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Announcement created\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set(\"announcement_id\", json.id || \"\");",
+                  "  pm.collectionVariables.set(\"last_correlation_id\", pm.response.headers.get(\"X-Correlation-Id\") || \"\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Announcements (Parent Alpha)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{parent_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Correlation-Id",
+                "value": "{{$guid}}"
+              }
+            ],
+              "url": "{{base_url}}/api/comm/v1/announcements?page=0&size=20&targetClassId={{class_group_id}}",
+              "description": "Run after Get PARENT Token (Alpha). Querying by class returns class-visible announcements too."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Announcements listed\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property(\"content\");",
+                  "  pm.collectionVariables.set(\"last_correlation_id\", pm.response.headers.get(\"X-Correlation-Id\") || \"\");",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

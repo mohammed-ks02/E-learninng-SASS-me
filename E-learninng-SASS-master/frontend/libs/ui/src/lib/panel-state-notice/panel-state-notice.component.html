@@ -1,0 +1,6 @@
+<div class="state-notice" [class]="'state-notice tone-' + tone()">
+  <strong>{{ title() }}</strong>
+  @if (body()) {
+    <p>{{ body() }}</p>
+  }
+</div>

@@ -1,0 +1,22 @@
+<article class="surface-panel">
+  <header class="panel-header">
+    <div class="panel-copy">
+      @if (eyebrow()) {
+        <p class="panel-eyebrow">{{ eyebrow() }}</p>
+      }
+      <div class="panel-title-row">
+        <h3>{{ title() }}</h3>
+        @if (badge()) {
+          <span class="panel-badge">{{ badge() }}</span>
+        }
+      </div>
+      @if (summary()) {
+        <p class="panel-summary">{{ summary() }}</p>
+      }
+    </div>
+  </header>
+
+  <div class="panel-content">
+    <ng-content></ng-content>
+  </div>
+</article>

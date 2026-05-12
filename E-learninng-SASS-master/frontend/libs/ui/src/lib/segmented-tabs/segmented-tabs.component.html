@@ -1,0 +1,22 @@
+<div class="segmented-tabs" role="tablist" aria-label="Academic structure views">
+  @for (tab of tabs(); track tab.id) {
+    <button
+      type="button"
+      class="tab-button"
+      role="tab"
+      [class.active]="tab.id === activeId()"
+      [class.disabled]="tab.disabled"
+      [attr.aria-selected]="tab.id === activeId()"
+      [disabled]="tab.disabled"
+      (click)="selectTab(tab.id, tab.disabled)"
+    >
+      <span class="tab-label">{{ tab.label }}</span>
+      @if (tab.badge) {
+        <span class="tab-badge">{{ tab.badge }}</span>
+      }
+      @if (tab.description) {
+        <small>{{ tab.description }}</small>
+      }
+    </button>
+  }
+</div>

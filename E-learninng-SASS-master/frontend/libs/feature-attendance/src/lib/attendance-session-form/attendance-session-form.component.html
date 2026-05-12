@@ -1,0 +1,73 @@
+<form class="resource-form" [formGroup]="form" (ngSubmit)="submit()">
+  @if (errorMessage()) {
+    <lib-panel-state-notice
+      title="Session creation failed"
+      [body]="errorMessage()"
+      tone="danger"
+    ></lib-panel-state-notice>
+  }
+
+  <p class="form-copy">
+    Attendance creation follows the current SIS contract. Class group and subject
+    references stay as backend ids until a teacher-safe roster lookup endpoint is exposed.
+  </p>
+
+  <label class="field-group">
+    <span>Class group ID</span>
+    <input
+      type="text"
+      formControlName="classGroupId"
+      maxlength="26"
+      placeholder="Required class group reference"
+    />
+    @if (controlInvalid('classGroupId')) {
+      <small>Class group ID is required and must stay within 26 characters.</small>
+    }
+  </label>
+
+  <label class="field-group">
+    <span>Subject ID</span>
+    <input
+      type="text"
+      formControlName="subjectId"
+      maxlength="26"
+      placeholder="Optional subject reference"
+    />
+    @if (controlInvalid('subjectId')) {
+      <small>Subject ID must stay within 26 characters.</small>
+    }
+  </label>
+
+  <label class="field-group">
+    <span>Session date</span>
+    <input type="date" formControlName="sessionDate" />
+    @if (controlInvalid('sessionDate')) {
+      <small>Session date is required.</small>
+    }
+  </label>
+
+  <div class="field-row">
+    <label class="field-group">
+      <span>Start time</span>
+      <input type="time" formControlName="startTime" />
+    </label>
+
+    <label class="field-group">
+      <span>End time</span>
+      <input type="time" formControlName="endTime" />
+    </label>
+  </div>
+
+  @if (form.hasError('invalidTimeRange') && form.touched) {
+    <small class="form-error">End time must be on or after the start time.</small>
+  }
+
+  <div class="form-actions">
+    <button type="button" class="secondary-button" (click)="cancel()">
+      Cancel
+    </button>
+    <button type="submit" class="primary-button" [disabled]="submitting()">
+      {{ submitting() ? 'Creating...' : 'Create session' }}
+    </button>
+  </div>
+</form>

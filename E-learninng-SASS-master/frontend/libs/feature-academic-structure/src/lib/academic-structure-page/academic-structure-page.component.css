@@ -1,0 +1,149 @@
+:host {
+  display: block;
+}
+
+.structure-page {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.structure-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(18rem, 0.95fr);
+  gap: 1.1rem;
+  padding: 1.55rem;
+  border-radius: 1.6rem;
+  background:
+    radial-gradient(circle at top left, rgba(15, 118, 110, 0.18), transparent 28%),
+    radial-gradient(circle at bottom right, rgba(245, 158, 11, 0.12), transparent 26%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(243, 248, 248, 0.92));
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.08);
+}
+
+.hero-copy,
+.control-copy {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(15, 23, 42, 0.58);
+}
+
+.hero-copy h1,
+.control-copy h2 {
+  margin: 0;
+  font-family:
+    'Bahnschrift', 'Trebuchet MS', 'Segoe UI Variable Display', sans-serif;
+  color: rgba(15, 23, 42, 0.96);
+}
+
+.hero-copy h1 {
+  font-size: clamp(1.8rem, 3vw, 2.7rem);
+}
+
+.hero-summary,
+.control-copy p {
+  margin: 0;
+  max-width: 64ch;
+  color: rgba(15, 23, 42, 0.72);
+  line-height: 1.65;
+}
+
+.hero-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.refresh-button,
+.create-button {
+  padding: 0.8rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  color: #f8fafc;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.refresh-button {
+  background: linear-gradient(135deg, #0f172a, #1f2937);
+}
+
+.create-button {
+  background: linear-gradient(135deg, #115e59, #0f766e);
+}
+
+.create-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.metrics-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+
+.control-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: start;
+  padding: 1.15rem 1.25rem;
+  border-radius: 1.35rem;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.control-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.85rem;
+  align-items: end;
+}
+
+.context-field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 13rem;
+}
+
+.context-field span {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: rgba(15, 23, 42, 0.84);
+}
+
+.context-field select {
+  width: 100%;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 0.95rem;
+  background: rgba(255, 255, 255, 0.92);
+  font: inherit;
+}
+
+.context-field small {
+  color: rgba(15, 23, 42, 0.58);
+}
+
+@media (max-width: 980px) {
+  .structure-hero,
+  .control-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .control-actions {
+    justify-content: start;
+  }
+}

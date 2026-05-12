@@ -1,0 +1,73 @@
+<lib-surface-panel
+  [eyebrow]="eyebrow()"
+  [title]="title()"
+  [summary]="summary()"
+  [badge]="badge()"
+>
+  <div class="table-state-stack">
+    @if (state().status !== 'ready' || rows().length === 0) {
+      <lib-panel-state-notice
+        [title]="noticeTitle()"
+        [body]="state().message"
+        [tone]="noticeTone()"
+      ></lib-panel-state-notice>
+    }
+
+    @if (rows().length > 0) {
+      <div class="table-shell">
+        <table>
+          <thead>
+            <tr>
+              @for (column of columns(); track column.id) {
+                <th [class.align-end]="column.align === 'end'">
+                  {{ column.label }}
+                </th>
+              }
+              @if (selectable()) {
+                <th class="actions-head">Context</th>
+              }
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (row of rows(); track row.id) {
+              <tr [class.selected]="row.id === selectedRowId()">
+                @for (cell of row.cells; track $index) {
+                  <td [class.align-end]="columns()[$index]?.align === 'end'">
+                    <span class="cell-value" [class]="'tone-' + (cell.tone ?? 'default')">
+                      {{ cell.value }}
+                    </span>
+                    @if ($index === 0 && row.detail) {
+                      <small>{{ row.detail }}</small>
+                    }
+                  </td>
+                }
+                @if (selectable()) {
+                  <td class="actions-cell">
+                    <button
+                      type="button"
+                      class="select-button"
+                      [class.is-selected]="row.id === selectedRowId()"
+                      (click)="selectRow(row.id)"
+                    >
+                      {{ row.id === selectedRowId() ? 'Selected' : selectButtonLabel() }}
+                    </button>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <lib-pagination-controls
+      [page]="state().page?.page ?? 0"
+      [size]="state().page?.size ?? 0"
+      [totalElements]="state().page?.totalElements ?? 0"
+      [totalPages]="state().page?.totalPages ?? 0"
+      [disabled]="state().status === 'loading'"
+      (pageChange)="requestPage($event)"
+    ></lib-pagination-controls>
+  </div>
+</lib-surface-panel>

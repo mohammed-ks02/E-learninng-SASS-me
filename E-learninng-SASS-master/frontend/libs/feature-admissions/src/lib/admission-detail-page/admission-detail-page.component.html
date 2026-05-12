@@ -1,0 +1,267 @@
+<section class="detail-page">
+  <section class="detail-toolbar">
+    <button type="button" class="back-button" (click)="back()">
+      Back to queue
+    </button>
+
+    <div class="toolbar-actions">
+      <button type="button" class="refresh-button" (click)="refresh()">
+        Refresh record
+      </button>
+
+      @if (vm().canReview) {
+        <button
+          type="button"
+          class="action-button accent"
+          [disabled]="actionBusy()"
+          (click)="openDrawer('review')"
+        >
+          Move to review
+        </button>
+      }
+
+      @if (vm().canApprove) {
+        <button
+          type="button"
+          class="action-button success"
+          [disabled]="actionBusy()"
+          (click)="openDrawer('approve')"
+        >
+          Approve
+        </button>
+      }
+
+      @if (vm().canReject) {
+        <button
+          type="button"
+          class="action-button danger"
+          [disabled]="actionBusy()"
+          (click)="openDrawer('reject')"
+        >
+          Reject
+        </button>
+      }
+    </div>
+  </section>
+
+  @if (vm().detailState.status !== 'ready') {
+    <lib-panel-state-notice
+      [title]="detailNoticeTitle()"
+      [body]="vm().detailState.message"
+      [tone]="detailNoticeTone()"
+    ></lib-panel-state-notice>
+  }
+
+  @if (admission()) {
+    <section class="detail-grid">
+      <lib-surface-panel
+        eyebrow="Admission"
+        [title]="candidateName()"
+        summary="School-side admission record loaded from the SIS service."
+        badge="Detail"
+      >
+        <div class="panel-stack">
+          <div class="status-row">
+            <lib-admission-status-badge
+              [status]="admission()!.status"
+            ></lib-admission-status-badge>
+            @if (admission()!.rejectionReason) {
+              <lib-status-badge label="Reason captured" tone="warning"></lib-status-badge>
+            }
+          </div>
+
+          <dl class="fact-grid">
+            @for (fact of overviewFacts(); track fact.label) {
+              <div class="fact-card">
+                <dt>{{ fact.label }}</dt>
+                <dd>{{ fact.value }}</dd>
+              </div>
+            }
+          </dl>
+        </div>
+      </lib-surface-panel>
+
+      <lib-surface-panel
+        eyebrow="Workflow"
+        title="Review actions"
+        summary="UI actions mirror SIS transitions only. Server-side RBAC still decides the final outcome."
+        badge="Review + mutation"
+      >
+        <div class="panel-stack">
+          @if (vm().actionNotice) {
+            <lib-panel-state-notice
+              title="Workflow updated"
+              [body]="vm().actionNotice"
+              tone="success"
+            ></lib-panel-state-notice>
+          }
+
+          @if (hasAvailableActions()) {
+            <dl class="fact-grid compact">
+              @for (fact of workflowFacts(); track fact.label) {
+                <div class="fact-card">
+                  <dt>{{ fact.label }}</dt>
+                  <dd>{{ fact.value }}</dd>
+                </div>
+              }
+            </dl>
+          } @else {
+            <lib-panel-state-notice
+              title="No more UI actions"
+              body="This admission is already in a terminal state for school-side review."
+              tone="neutral"
+            ></lib-panel-state-notice>
+          }
+
+          @if (vm().latestApprovedStudent) {
+            <article class="approved-student">
+              <div class="approved-header">
+                <div>
+                  <p class="approved-eyebrow">Student created</p>
+                  <h4>
+                    {{
+                      candidateFullName(
+                        vm().latestApprovedStudent!.firstName,
+                        vm().latestApprovedStudent!.lastName
+                      )
+                    }}
+                  </h4>
+                </div>
+                <lib-status-badge
+                  [label]="vm().latestApprovedStudent!.status"
+                  tone="success"
+                ></lib-status-badge>
+              </div>
+
+              <dl class="fact-grid compact">
+                @for (fact of studentFacts(); track fact.label) {
+                  <div class="fact-card">
+                    <dt>{{ fact.label }}</dt>
+                    <dd>{{ fact.value }}</dd>
+                  </div>
+                }
+              </dl>
+            </article>
+          }
+        </div>
+      </lib-surface-panel>
+
+      <lib-surface-panel
+        class="documents-panel"
+        eyebrow="Documents"
+        title="Supporting documents"
+        summary="Paginated references returned by the SIS nested documents endpoint."
+        badge="Documents"
+      >
+        <div class="panel-stack">
+          @if (vm().documentsState.status !== 'ready' || documents().length === 0) {
+            <lib-panel-state-notice
+              [title]="documentsNoticeTitle()"
+              [body]="vm().documentsState.message"
+              [tone]="documentsNoticeTone()"
+            ></lib-panel-state-notice>
+          }
+
+          @if (documents().length > 0) {
+            <div class="document-list">
+              @for (document of documents(); track document.id) {
+                <article class="document-item">
+                  <div>
+                    <strong>{{ document.documentType }}</strong>
+                    <small>{{ documentSubtitle(document) }}</small>
+                  </div>
+                  <span>{{ compactId(document.id) }}</span>
+                </article>
+              }
+            </div>
+          }
+
+          <lib-pagination-controls
+            [page]="vm().documentsState.page?.page ?? 0"
+            [size]="vm().documentsState.page?.size ?? 0"
+            [totalElements]="vm().documentsState.page?.totalElements ?? 0"
+            [totalPages]="vm().documentsState.page?.totalPages ?? 0"
+            [disabled]="vm().documentsState.status === 'loading'"
+            (pageChange)="setDocumentsPage($event)"
+          ></lib-pagination-controls>
+        </div>
+      </lib-surface-panel>
+
+      <lib-surface-panel
+        eyebrow="Timeline"
+        title="Review timeline"
+        summary="Audit-oriented timestamps and queue state captured by the admission record."
+        badge="Trace"
+      >
+        <dl class="fact-grid">
+          @for (fact of timelineFacts(); track fact.label) {
+            <div class="fact-card">
+              <dt>{{ fact.label }}</dt>
+              <dd>{{ fact.value }}</dd>
+            </div>
+          }
+        </dl>
+      </lib-surface-panel>
+    </section>
+  }
+</section>
+
+<lib-drawer-panel
+  [open]="activeDrawer() !== null"
+  [title]="drawerTitle()"
+  [summary]="drawerSummary()"
+  (closed)="closeDrawer()"
+>
+  @switch (activeDrawer()) {
+    @case ('review') {
+      <div class="review-drawer">
+        @if (vm().reviewState.message) {
+          <lib-panel-state-notice
+            title="Review failed"
+            [body]="vm().reviewState.message"
+            tone="danger"
+          ></lib-panel-state-notice>
+        }
+
+        <p>
+          Move <strong>{{ candidateName() }}</strong> into the formal review queue
+          before approval or rejection.
+        </p>
+
+        <div class="drawer-actions">
+          <button type="button" class="secondary-button" (click)="closeDrawer()">
+            Cancel
+          </button>
+          <button
+            type="button"
+            class="action-button accent"
+            [disabled]="vm().reviewState.status === 'submitting'"
+            (click)="confirmReview()"
+          >
+            {{
+              vm().reviewState.status === 'submitting'
+                ? 'Moving...'
+                : 'Confirm review'
+            }}
+          </button>
+        </div>
+      </div>
+    }
+    @case ('approve') {
+      <lib-admission-approve-form
+        [submitting]="vm().approveState.status === 'submitting'"
+        [errorMessage]="vm().approveState.message"
+        (submitted)="submitApproval($event)"
+        (cancelRequested)="closeDrawer()"
+      ></lib-admission-approve-form>
+    }
+    @case ('reject') {
+      <lib-admission-reject-form
+        [submitting]="vm().rejectState.status === 'submitting'"
+        [errorMessage]="vm().rejectState.message"
+        (submitted)="submitRejection($event)"
+        (cancelRequested)="closeDrawer()"
+      ></lib-admission-reject-form>
+    }
+  }
+</lib-drawer-panel>

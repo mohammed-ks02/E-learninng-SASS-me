@@ -1,0 +1,35 @@
+<section class="feature-page">
+  <header class="feature-hero">
+    <div class="feature-copy">
+      <p class="eyebrow">{{ page().eyebrow }}</p>
+      <h1>{{ page().title }}</h1>
+      <p class="feature-summary">{{ page().summary }}</p>
+    </div>
+
+    <div class="detail-pills">
+      <span class="detail-pill">{{ page().service }}</span>
+      <span class="detail-pill secondary">{{ page().rolesLabel }}</span>
+    </div>
+  </header>
+
+  <section class="feature-metrics">
+    @for (metric of page().metrics; track metric.label) {
+      <lib-stat-card
+        [label]="metric.label"
+        [value]="metric.value"
+        [note]="metric.note"
+      ></lib-stat-card>
+    }
+  </section>
+
+  <section class="panel-grid">
+    @for (panel of page().panels; track panel.title) {
+      <lib-info-panel
+        [title]="panel.title"
+        [body]="panel.body"
+        [bullets]="panel.bullets"
+        [badge]="panel.badge ?? ''"
+      ></lib-info-panel>
+    }
+  </section>
+</section>

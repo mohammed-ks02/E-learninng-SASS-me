@@ -1,0 +1,104 @@
+<form class="resource-form" [formGroup]="form" (ngSubmit)="submit()">
+  @if (errorMessage()) {
+    <lib-panel-state-notice
+      title="Assessment creation failed"
+      [body]="errorMessage()"
+      tone="danger"
+    ></lib-panel-state-notice>
+  }
+
+  <p class="form-copy">
+    Assessment creation follows the current learning-service contract exactly.
+    Teacher-safe academic lookups are not exposed yet, so class, year, and subject
+    references stay as backend IDs.
+  </p>
+
+  <label class="field-group">
+    <span>Class group ID</span>
+    <input
+      type="text"
+      formControlName="classGroupId"
+      maxlength="26"
+      placeholder="Required class group reference"
+    />
+    @if (controlInvalid('classGroupId')) {
+      <small>Class group ID is required and must stay within 26 characters.</small>
+    }
+  </label>
+
+  <div class="field-row">
+    <label class="field-group">
+      <span>Academic year ID</span>
+      <input
+        type="text"
+        formControlName="academicYearId"
+        maxlength="26"
+        placeholder="Required academic year reference"
+      />
+      @if (controlInvalid('academicYearId')) {
+        <small>Academic year ID is required and must stay within 26 characters.</small>
+      }
+    </label>
+
+    <label class="field-group">
+      <span>Subject ID</span>
+      <input
+        type="text"
+        formControlName="subjectId"
+        maxlength="26"
+        placeholder="Required subject reference"
+      />
+      @if (controlInvalid('subjectId')) {
+        <small>Subject ID is required and must stay within 26 characters.</small>
+      }
+    </label>
+  </div>
+
+  <label class="field-group">
+    <span>Assessment title</span>
+    <input
+      type="text"
+      formControlName="title"
+      maxlength="200"
+      placeholder="Midterm, quiz, oral, practical..."
+    />
+    @if (controlInvalid('title')) {
+      <small>Title is required and must stay within 200 characters.</small>
+    }
+  </label>
+
+  <div class="field-row">
+    <label class="field-group">
+      <span>Assessment date</span>
+      <input type="date" formControlName="assessmentDate" />
+      @if (controlInvalid('assessmentDate')) {
+        <small>Assessment date is required.</small>
+      }
+    </label>
+
+    <label class="field-group">
+      <span>Max score</span>
+      <input type="number" step="0.01" min="0.01" formControlName="maxScore" />
+      @if (controlInvalid('maxScore')) {
+        <small>Max score must be greater than zero.</small>
+      }
+    </label>
+  </div>
+
+  <label class="field-group">
+    <span>Coefficient</span>
+    <input type="number" step="0.01" min="0.01" formControlName="coefficient" />
+    @if (controlInvalid('coefficient')) {
+      <small>Coefficient must be greater than zero.</small>
+    }
+  </label>
+
+  <div class="form-actions">
+    <button type="button" class="secondary-button" (click)="cancel()">
+      Cancel
+    </button>
+    <button type="submit" class="primary-button" [disabled]="submitting()">
+      {{ submitting() ? 'Creating...' : 'Create assessment' }}
+    </button>
+  </div>
+</form>

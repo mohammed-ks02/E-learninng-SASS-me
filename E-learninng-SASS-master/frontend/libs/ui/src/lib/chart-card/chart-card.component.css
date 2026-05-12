@@ -1,0 +1,26 @@
+:host {
+  display: block;
+}
+
+.chart-card,
+.chart-meta,
+.chart-stage,
+.chart-legend,
+.chart-footer {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.chart-stage {
+  min-height: 16rem;
+  align-content: center;
+}
+
+.chart-legend {
+  color: rgba(15, 23, 42, 0.7);
+}
+
+.chart-footer {
+  color: rgba(15, 23, 42, 0.62);
+  font-size: 0.9rem;
+}

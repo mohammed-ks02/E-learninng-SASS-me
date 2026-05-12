@@ -1,0 +1,165 @@
+:host {
+  display: block;
+}
+
+.list-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.control-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: start;
+  padding: 1.15rem 1.25rem;
+  border-radius: 1.35rem;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.control-copy {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(15, 23, 42, 0.58);
+}
+
+.control-copy h2 {
+  margin: 0;
+  font-family:
+    'Bahnschrift', 'Trebuchet MS', 'Segoe UI Variable Display', sans-serif;
+  color: rgba(15, 23, 42, 0.96);
+}
+
+.control-copy p {
+  margin: 0;
+  color: rgba(15, 23, 42, 0.7);
+  line-height: 1.55;
+}
+
+.control-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.85rem;
+  align-items: end;
+}
+
+.context-field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 13rem;
+}
+
+.context-field span {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: rgba(15, 23, 42, 0.84);
+}
+
+.context-field select {
+  width: 100%;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 0.95rem;
+  background: rgba(255, 255, 255, 0.92);
+  font: inherit;
+}
+
+.secondary-button,
+.open-button {
+  padding: 0.72rem 1rem;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.secondary-button {
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.84);
+  color: rgba(15, 23, 42, 0.78);
+}
+
+.secondary-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.table-state-stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.table-shell {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead th {
+  padding: 0 0 0.8rem;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  text-align: left;
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(15, 23, 42, 0.52);
+}
+
+tbody td {
+  padding: 0.95rem 0;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  vertical-align: top;
+}
+
+.actions-head,
+.actions-cell {
+  text-align: right;
+}
+
+.cell-value {
+  display: block;
+  font-weight: 600;
+  color: rgba(15, 23, 42, 0.88);
+}
+
+td small {
+  display: block;
+  margin-top: 0.3rem;
+  color: rgba(15, 23, 42, 0.56);
+  line-height: 1.45;
+}
+
+.open-button {
+  border: 0;
+  background: linear-gradient(135deg, #115e59, #0f766e);
+  color: #f8fafc;
+}
+
+@media (max-width: 960px) {
+  .control-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .control-actions {
+    justify-content: start;
+  }
+}
+
+@media (max-width: 720px) {
+  thead th,
+  tbody td {
+    min-width: 9rem;
+  }
+}

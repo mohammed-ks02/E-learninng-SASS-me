@@ -1,0 +1,75 @@
+@if (errorMessage()) {
+  <lib-panel-state-notice
+    title="Invoice generation failed"
+    [body]="errorMessage()"
+    tone="danger"
+  ></lib-panel-state-notice>
+}
+
+<form class="finance-form" [formGroup]="form" (ngSubmit)="submit()">
+  <div class="field-grid">
+    <label class="field">
+      <span>Student ID</span>
+      <input
+        type="text"
+        formControlName="studentId"
+        maxlength="26"
+        placeholder="Required student ULID"
+      />
+      @if (controlInvalid('studentId')) {
+        <small>Student ID is required and must stay within 26 characters.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Fee plan ID</span>
+      <input
+        type="text"
+        formControlName="feePlanId"
+        maxlength="26"
+        placeholder="Required fee plan ULID"
+      />
+      @if (controlInvalid('feePlanId')) {
+        <small>Fee plan ID is required and must stay within 26 characters.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Parent ID</span>
+      <input
+        type="text"
+        formControlName="parentId"
+        maxlength="26"
+        placeholder="Required parent ULID"
+      />
+      @if (controlInvalid('parentId')) {
+        <small>Parent ID is required and must stay within 26 characters.</small>
+      }
+    </label>
+
+    <label class="field">
+      <span>Idempotency key</span>
+      <input
+        type="text"
+        formControlName="idempotencyKey"
+        maxlength="100"
+        placeholder="Optional deduplication key"
+      />
+      <small>Optional. Reuse the same key to safely retry invoice generation.</small>
+    </label>
+  </div>
+
+  <div class="action-row">
+    <button type="submit" class="primary-button" [disabled]="submitting()">
+      {{ submitting() ? 'Generating invoice...' : 'Generate invoice' }}
+    </button>
+    <button
+      type="button"
+      class="ghost-button"
+      [disabled]="submitting()"
+      (click)="reset()"
+    >
+      Reset form
+    </button>
+  </div>
+</form>

@@ -1,0 +1,28 @@
+<lib-surface-panel
+  eyebrow="Teacher workflow"
+  title="Create attendance session"
+  summary="Teachers can open a new attendance session before bulk marking records for one class group."
+  badge="Create"
+>
+  @if (!vm().canCreateSession) {
+    <lib-panel-state-notice
+      title="Teacher role required"
+      body="Session creation is exposed only to TEACHER users. Admin roles remain read-capable on attendance history and summaries."
+      tone="neutral"
+    ></lib-panel-state-notice>
+  } @else {
+    <div class="create-stack">
+      <p class="session-note">
+        This form follows the current SIS payload exactly. Teacher-safe lookups
+        for class groups and rosters are not exposed yet, so ids stay explicit here.
+      </p>
+
+      <lib-attendance-session-form
+        [submitting]="vm().createState.status === 'submitting'"
+        [errorMessage]="vm().createState.message"
+        (submitted)="createSession($event)"
+        (cancelRequested)="cancel()"
+      ></lib-attendance-session-form>
+    </div>
+  }
+</lib-surface-panel>

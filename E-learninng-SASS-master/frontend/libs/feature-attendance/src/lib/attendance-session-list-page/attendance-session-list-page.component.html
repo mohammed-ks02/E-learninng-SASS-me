@@ -1,0 +1,126 @@
+<section class="session-list-page">
+  <section class="control-strip">
+    <form class="filter-form" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+      <label class="context-field">
+        <span>Class group ID</span>
+        <input
+          type="text"
+          formControlName="classGroupId"
+          maxlength="26"
+          placeholder="Optional class group filter"
+        />
+      </label>
+
+      <label class="context-field">
+        <span>Session date</span>
+        <input type="date" formControlName="sessionDate" />
+      </label>
+
+      <div class="filter-actions">
+        <button type="submit" class="secondary-button">Apply filters</button>
+        <button type="button" class="ghost-button" (click)="resetFilters()">
+          Reset
+        </button>
+      </div>
+    </form>
+
+    @if (vm().canCreateSession) {
+      <button type="button" class="primary-button" (click)="openCreate()">
+        Create session
+      </button>
+    }
+  </section>
+
+  <lib-surface-panel
+    eyebrow="SIS attendance"
+    title="Attendance sessions"
+    summary="Session history stays paginated and filterable for teacher operations and admin review."
+    badge="History"
+  >
+    <div class="table-state-stack">
+      @if (
+        vm().sessionsState.status !== 'ready' ||
+        (vm().sessionsState.page?.content?.length ?? 0) === 0
+      ) {
+        <lib-panel-state-notice
+          [title]="noticeTitle()"
+          [body]="vm().sessionsState.message"
+          [tone]="noticeTone()"
+        ></lib-panel-state-notice>
+      }
+
+      @if ((vm().sessionsState.page?.content?.length ?? 0) > 0) {
+        <div class="table-shell">
+          <table>
+            <thead>
+              <tr>
+                <th>Session</th>
+                <th>Class</th>
+                <th>Subject</th>
+                <th>Status</th>
+                <th>Teacher</th>
+                <th class="actions-head">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (session of vm().sessionsState.page?.content ?? []; track session.id) {
+                <tr>
+                  <td>
+                    <span class="cell-value">{{ sessionDateLabel(session) }}</span>
+                    <small>{{ timeRange(session) }} • Created {{ createdAtLabel(session) }}</small>
+                  </td>
+                  <td>
+                    <span class="cell-value">{{ classLabel(session) }}</span>
+                    <small>Session {{ compactId(session.id) }}</small>
+                  </td>
+                  <td>
+                    <span class="cell-value">{{ subjectLabel(session) }}</span>
+                  </td>
+                  <td>
+                    <lib-attendance-session-status-badge
+                      [status]="session.status"
+                    ></lib-attendance-session-status-badge>
+                  </td>
+                  <td>
+                    <span class="cell-value">{{ teacherLabel(session) }}</span>
+                  </td>
+                  <td class="actions-cell">
+                    <div class="row-actions">
+                      <button
+                        type="button"
+                        class="ghost-button"
+                        (click)="openRecords(session)"
+                      >
+                        Records
+                      </button>
+
+                      @if (showMarkAction(session)) {
+                        <button
+                          type="button"
+                          class="primary-inline-button"
+                          (click)="openMark(session)"
+                        >
+                          Mark
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <lib-pagination-controls
+        [page]="vm().sessionsState.page?.page ?? 0"
+        [size]="vm().sessionsState.page?.size ?? 0"
+        [totalElements]="vm().sessionsState.page?.totalElements ?? 0"
+        [totalPages]="vm().sessionsState.page?.totalPages ?? 0"
+        [disabled]="vm().sessionsState.status === 'loading'"
+        (pageChange)="requestPage($event)"
+      ></lib-pagination-controls>
+    </div>
+  </lib-surface-panel>
+</section>

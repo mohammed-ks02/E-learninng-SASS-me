@@ -1,0 +1,96 @@
+<lib-drawer-panel
+  [open]="open()"
+  [title]="audit()?.action ? actionLabel(audit()!) : 'Audit detail'"
+  summary="Inspect one audit record, review safe JSON state diffs, and pivot into the correlation timeline without leaving the current shell route."
+  size="medium"
+  closeLabel="Close audit detail"
+  (closed)="closed.emit()"
+>
+  @if (audit(); as auditLog) {
+    <section class="drawer-stack">
+      <lib-surface-panel
+        eyebrow="audit-service / detail"
+        title="Audit detail"
+        [summary]="entityLabel()"
+        badge="Record"
+      >
+        <div class="detail-metadata">
+          <div class="metadata-item">
+            <span>Occurred</span>
+            <strong>{{ occurredAtLabel(auditLog) }}</strong>
+          </div>
+          <div class="metadata-item">
+            <span>Service</span>
+            <strong>{{ auditLog.serviceName ?? 'Unavailable' }}</strong>
+          </div>
+          <div class="metadata-item">
+            <span>Tenant</span>
+            <strong>{{ compactId(auditLog.tenantId) }}</strong>
+          </div>
+          <div class="metadata-item">
+            <span>Actor</span>
+            <strong>{{ compactId(auditLog.actorId) }}</strong>
+          </div>
+          <div class="metadata-item">
+            <span>Correlation</span>
+            <strong>{{ compactId(auditLog.correlationId) }}</strong>
+          </div>
+          <div class="metadata-item">
+            <span>IP address</span>
+            <strong>{{ auditLog.ipAddress ?? 'Unavailable' }}</strong>
+          </div>
+        </div>
+
+        <div class="detail-badges">
+          <lib-status-badge
+            [label]="actionLabel(auditLog)"
+            tone="accent"
+          ></lib-status-badge>
+          <lib-status-badge
+            [label]="actorRoleLabel(auditLog)"
+            tone="neutral"
+          ></lib-status-badge>
+        </div>
+
+        <div class="detail-actions">
+          <button
+            type="button"
+            class="primary-button"
+            [disabled]="!auditLog.correlationId"
+            (click)="requestTimeline()"
+          >
+            Open correlation timeline
+          </button>
+        </div>
+      </lib-surface-panel>
+
+      @if (!auditLog.correlationId) {
+        <lib-panel-state-notice
+          title="No correlation id"
+          body="This record has no correlation id, so the ordered cross-service timeline cannot be opened."
+          tone="neutral"
+        ></lib-panel-state-notice>
+      }
+
+      <div class="json-grid">
+        <lib-json-viewer
+          title="Before state"
+          [value]="auditLog.beforeState"
+          emptyLabel="No before-state payload was stored for this audit row."
+        ></lib-json-viewer>
+
+        <lib-json-viewer
+          title="After state"
+          [value]="auditLog.afterState"
+          emptyLabel="No after-state payload was stored for this audit row."
+        ></lib-json-viewer>
+      </div>
+    </section>
+  } @else {
+    <lib-panel-state-notice
+      title="Audit record unavailable"
+      body="The selected audit row is not available in the current page snapshot."
+      tone="danger"
+    ></lib-panel-state-notice>
+  }
+</lib-drawer-panel>

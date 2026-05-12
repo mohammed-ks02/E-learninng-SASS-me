@@ -1,0 +1,100 @@
+:host {
+  display: block;
+}
+
+.feature-page {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.feature-hero {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-radius: 1.5rem;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.98),
+    rgba(248, 250, 252, 0.86)
+  );
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.08);
+}
+
+.feature-copy {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.feature-copy h1 {
+  margin: 0;
+  font-family:
+    'Bahnschrift', 'Trebuchet MS', 'Segoe UI Variable Display', sans-serif;
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(15, 23, 42, 0.58);
+}
+
+.feature-summary {
+  margin: 0;
+  max-width: 60ch;
+  color: rgba(15, 23, 42, 0.74);
+  line-height: 1.65;
+}
+
+.detail-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: end;
+}
+
+.detail-pill {
+  padding: 0.55rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.06);
+  color: rgba(15, 23, 42, 0.78);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.detail-pill.secondary {
+  background: rgba(15, 23, 42, 0.09);
+}
+
+.feature-metrics,
+.panel-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.feature-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.panel-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 860px) {
+  .feature-hero {
+    display: grid;
+  }
+
+  .detail-pills {
+    justify-content: start;
+  }
+
+  .feature-metrics,
+  .panel-grid {
+    grid-template-columns: 1fr;
+  }
+}

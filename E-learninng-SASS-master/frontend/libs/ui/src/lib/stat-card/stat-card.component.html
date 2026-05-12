@@ -1,0 +1,24 @@
+<article class="stat-card" [class]="'stat-card tone-' + tone()">
+  <header class="stat-header">
+    <p class="stat-label">{{ label() }}</p>
+
+    @if (badge()) {
+      <lib-status-badge
+        [label]="badge()"
+        [tone]="badgeTone()"
+        size="compact"
+        [dotVisible]="false"
+      />
+    }
+  </header>
+
+  <strong class="stat-value">{{ value() }}</strong>
+
+  @if (trendLabel()) {
+    <span class="stat-trend">{{ trendLabel() }}</span>
+  }
+
+  @if (note()) {
+    <span class="stat-note">{{ note() }}</span>
+  }
+</article>

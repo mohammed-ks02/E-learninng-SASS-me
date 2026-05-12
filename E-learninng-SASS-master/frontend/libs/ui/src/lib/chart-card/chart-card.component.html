@@ -1,0 +1,50 @@
+<lib-surface-panel
+  [eyebrow]="eyebrow()"
+  [title]="title()"
+  [summary]="summary()"
+  [badge]="badge()"
+>
+  <div class="chart-card">
+    <div class="chart-meta">
+      <ng-content select="[libChartCardMeta]"></ng-content>
+    </div>
+
+    @switch (state()) {
+      @case ('loading') {
+        <lib-data-loading-state
+          title="Loading chart data"
+          [body]="stateMessage() || 'The current chart is syncing with the backend response.'"
+        />
+      }
+      @case ('empty') {
+        <lib-data-empty-state
+          title="No chart data available"
+          [body]="stateMessage() || 'No values are available for the selected range yet.'"
+          [actionLabel]="emptyActionLabel()"
+          (actionRequested)="requestEmptyAction()"
+        />
+      }
+      @case ('error') {
+        <lib-data-error-state
+          title="Chart unavailable"
+          [body]="stateMessage() || 'The chart could not be rendered from the current response.'"
+          [actionLabel]="errorActionLabel()"
+          (actionRequested)="requestErrorAction()"
+        />
+      }
+      @default {
+        <div class="chart-stage">
+          <ng-content select="[libChartCardVisual]"></ng-content>
+        </div>
+
+        <div class="chart-legend">
+          <ng-content select="[libChartCardLegend]"></ng-content>
+        </div>
+
+        <div class="chart-footer">
+          <ng-content select="[libChartCardFooter]"></ng-content>
+        </div>
+      }
+    }
+  </div>
+</lib-surface-panel>

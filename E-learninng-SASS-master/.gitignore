@@ -1,0 +1,11 @@
+**/target/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+.codex-runlogs/
+.demo-run/
+infra/.env
+infra/.runtime/
+backups/
+frontend.zip

@@ -1,0 +1,37 @@
+<section
+  class="filter-toolbar"
+  [attr.aria-label]="ariaLabel() || title()"
+  role="region"
+>
+  <div class="toolbar-copy">
+    @if (eyebrow()) {
+      <p class="toolbar-eyebrow">{{ eyebrow() }}</p>
+    }
+
+    <div class="toolbar-heading">
+      <h3>{{ title() }}</h3>
+
+      @if (badge()) {
+        <span class="toolbar-badge">{{ badge() }}</span>
+      }
+    </div>
+
+    @if (summary()) {
+      <p class="toolbar-summary">{{ summary() }}</p>
+    }
+  </div>
+
+  <div class="toolbar-body">
+    <div class="toolbar-meta">
+      <ng-content select="[libFilterToolbarMeta]"></ng-content>
+    </div>
+
+    <div class="toolbar-controls">
+      <ng-content select="[libFilterToolbarControls]"></ng-content>
+    </div>
+
+    <div class="toolbar-actions">
+      <ng-content select="[libFilterToolbarActions]"></ng-content>
+    </div>
+  </div>
+</section>

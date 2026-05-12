@@ -1,0 +1,70 @@
+:host,
+.search-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.table-state-stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.table-shell {
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+}
+
+table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 1rem;
+  border-bottom: 1px solid #e2e8f0;
+  vertical-align: top;
+  text-align: left;
+}
+
+th {
+  color: #475569;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.cell-value {
+  display: block;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+small {
+  display: block;
+  margin-top: 0.25rem;
+  color: #64748b;
+  line-height: 1.45;
+}
+
+.actions-head,
+.actions-cell {
+  text-align: right;
+}
+
+.primary-inline-button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.7rem 0.95rem;
+  background: #0f766e;
+  color: #f8fafc;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}

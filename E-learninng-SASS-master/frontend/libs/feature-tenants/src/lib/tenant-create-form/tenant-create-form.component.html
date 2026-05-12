@@ -1,0 +1,66 @@
+<lib-surface-panel
+  eyebrow="Operator provisioning"
+  title="Create tenant"
+  summary="Create one tenant through the tenant-service, then move straight into detail and lifecycle review without leaving operator-web."
+  badge="SUPER_ADMIN"
+>
+  <form class="tenant-form" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="form-grid">
+      <label class="field">
+        <span>Name</span>
+        <input formControlName="name" placeholder="Alpha School" />
+        @if (controlInvalid('name')) {
+          <small>Tenant name is required and must stay within 200 characters.</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Slug</span>
+        <div class="slug-field">
+          <input formControlName="slug" placeholder="alpha-school" />
+          <button type="button" class="ghost" (click)="useSuggestedSlug()">
+            Use suggested slug
+          </button>
+        </div>
+        @if (controlInvalid('slug')) {
+          <small>Slug must use lowercase letters, numbers, and hyphens only.</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Plan</span>
+        <input formControlName="plan" placeholder="PRO" />
+        @if (controlInvalid('plan')) {
+          <small>Plan must stay within 50 characters.</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Contact email</span>
+        <input formControlName="contactEmail" placeholder="admin@alpha.com" />
+        @if (controlInvalid('contactEmail')) {
+          <small>Provide a valid email address within 200 characters.</small>
+        }
+      </label>
+    </div>
+
+    @if (errorMessage()) {
+      <lib-panel-state-notice
+        title="Create request failed"
+        [body]="errorMessage()"
+        tone="danger"
+      />
+    }
+
+    <div class="action-row">
+      <p class="footnote">
+        Provisioning uses the canonical tenant-service contract and does not invent
+        extra onboarding fields in the UI.
+      </p>
+
+      <button type="submit" class="primary" [disabled]="submitting()">
+        {{ submitting() ? 'Creating tenant...' : 'Create tenant' }}
+      </button>
+    </div>
+  </form>
+</lib-surface-panel>

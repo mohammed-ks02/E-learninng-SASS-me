@@ -1,0 +1,10 @@
+<span
+  class="status-badge"
+  [ngClass]="[
+    'tone-' + tone(),
+    'size-' + size(),
+    dotVisible() ? 'with-dot' : 'without-dot',
+  ]"
+>
+  {{ label() }}
+</span>

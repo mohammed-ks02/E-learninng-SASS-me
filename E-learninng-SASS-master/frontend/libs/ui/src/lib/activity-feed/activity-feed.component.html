@@ -1,0 +1,53 @@
+<section class="activity-feed" [attr.aria-label]="title()">
+  <header class="feed-header">
+    <div>
+      <h3>{{ title() }}</h3>
+      @if (summary()) {
+        <p>{{ summary() }}</p>
+      }
+    </div>
+  </header>
+
+  @if (items().length === 0) {
+    <p class="empty-copy">{{ emptyLabel() }}</p>
+  } @else {
+    <div class="feed-list">
+      @for (item of items(); track item.id) {
+        <button
+          type="button"
+          class="feed-item"
+          [class.is-interactive]="item.clickable"
+          [disabled]="!item.clickable"
+          (click)="selectItem(item)"
+        >
+          <div class="item-copy">
+            <div class="item-head">
+              <strong>{{ item.title }}</strong>
+              @if (item.badgeLabel) {
+                <lib-status-badge
+                  [label]="item.badgeLabel"
+                  [tone]="item.badgeTone ?? 'neutral'"
+                  size="compact"
+                />
+              }
+            </div>
+
+            @if (item.body) {
+              <p>{{ item.body }}</p>
+            }
+
+            <div class="item-meta">
+              @if (item.meta) {
+                <small>{{ item.meta }}</small>
+              }
+
+              @if (item.timestamp) {
+                <small>{{ item.timestamp }}</small>
+              }
+            </div>
+          </div>
+        </button>
+      }
+    </div>
+  }
+</section>

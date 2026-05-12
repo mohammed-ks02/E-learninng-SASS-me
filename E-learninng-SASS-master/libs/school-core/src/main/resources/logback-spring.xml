@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration scan="true">
+
+  <!-- Expose Spring property for service name (fallback to unknown-service) -->
+  <springProperty name="serviceName" source="spring.application.name" defaultValue="unknown-service"/>
+
+  <!-- Console appender: JSON in production, human-readable in local/dev -->
+  <springProfile name="local,dev">
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+      <encoder>
+        <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg %n</pattern>
+      </encoder>
+    </appender>
+  </springProfile>
+
+  <springProfile name="!local &amp; !dev">
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+      <encoder class="net.logstash.logback.encoder.LoggingEventCompositeJsonEncoder">
+        <providers>
+          <timestamp>
+            <fieldName>timestamp</fieldName>
+            <timeZone>UTC</timeZone>
+          </timestamp>
+          <logLevel>
+            <fieldName>level</fieldName>
+          </logLevel>
+          <loggerName>
+            <fieldName>logger</fieldName>
+          </loggerName>
+          <threadName>
+            <fieldName>thread</fieldName>
+          </threadName>
+          <message>
+            <fieldName>message</fieldName>
+          </message>
+          <mdc>
+            <!-- promote selected MDC entries as top-level fields -->
+            <includeMdcKeyName>correlationId</includeMdcKeyName>
+            <includeMdcKeyName>tenantId</includeMdcKeyName>
+          </mdc>
+          <stackTrace>
+            <fieldName>stacktrace</fieldName>
+          </stackTrace>
+        </providers>
+        <!-- Add service name as a top-level field -->
+        <customFields>{"service":"${serviceName}"}</customFields>
+      </encoder>
+    </appender>
+  </springProfile>
+
+  <root level="INFO">
+    <appender-ref ref="CONSOLE" />
+  </root>
+
+</configuration>

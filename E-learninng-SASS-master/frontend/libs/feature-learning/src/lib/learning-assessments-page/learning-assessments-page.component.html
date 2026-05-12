@@ -1,0 +1,138 @@
+<section class="assessments-page">
+  <section class="control-strip">
+    <form class="filter-form" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+      <label class="context-field">
+        <span>Class group ID</span>
+        <input
+          type="text"
+          formControlName="classGroupId"
+          maxlength="26"
+          placeholder="Required class group filter"
+        />
+      </label>
+
+      <div class="filter-actions">
+        <button type="submit" class="secondary-button">Apply filter</button>
+        <button type="button" class="ghost-button" (click)="resetFilters()">
+          Reset
+        </button>
+      </div>
+    </form>
+
+    @if (vm().canCreateAssessment) {
+      <button type="button" class="primary-button" (click)="openCreateDrawer()">
+        Create assessment
+      </button>
+    }
+  </section>
+
+  @if (vm().actionNotice) {
+    <lib-panel-state-notice
+      title="Learning workflow updated"
+      [body]="vm().actionNotice"
+      tone="success"
+    ></lib-panel-state-notice>
+  }
+
+  <lib-surface-panel
+    eyebrow="learning-service / assessments"
+    title="Assessments"
+    summary="Teachers create and publish assessments here, while school admins can review the tenant-scoped assessment history for one class group."
+    badge="Assessments"
+  >
+    <div class="table-state-stack">
+      @if (
+        vm().assessmentsState.status !== 'ready' ||
+        (vm().assessmentsState.page?.content?.length ?? 0) === 0
+      ) {
+        <lib-panel-state-notice
+          [title]="noticeTitle()"
+          [body]="vm().assessmentsState.message"
+          [tone]="noticeTone()"
+        ></lib-panel-state-notice>
+      }
+
+      @if ((vm().assessmentsState.page?.content?.length ?? 0) > 0) {
+        <div class="table-shell">
+          <table>
+            <thead>
+              <tr>
+                <th>Assessment</th>
+                <th>Subject</th>
+                <th>Status</th>
+                <th>Teacher</th>
+                <th class="actions-head">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (
+                assessment of vm().assessmentsState.page?.content ?? [];
+                track assessment.id
+              ) {
+                <tr>
+                  <td>
+                    <span class="cell-value">{{ assessment.title }}</span>
+                    <small>
+                      {{ assessmentDateLabel(assessment) }} | Max
+                      {{ maxScoreLabel(assessment) }} | Coefficient
+                      {{ coefficientLabel(assessment) }}
+                    </small>
+                    <small>
+                      Class {{ compactId(assessment.classGroupId) }} | Created
+                      {{ createdAtLabel(assessment) }}
+                    </small>
+                  </td>
+                  <td>
+                    <span class="cell-value">{{ subjectLabel(assessment) }}</span>
+                    <small>Year {{ compactId(assessment.academicYearId) }}</small>
+                  </td>
+                  <td>
+                    <lib-learning-assessment-status-badge
+                      [published]="assessment.published"
+                    ></lib-learning-assessment-status-badge>
+                  </td>
+                  <td>
+                    <span class="cell-value">{{ teacherLabel(assessment) }}</span>
+                  </td>
+                  <td class="actions-cell">
+                    <button
+                      type="button"
+                      class="primary-inline-button"
+                      (click)="openGrades(assessment)"
+                    >
+                      Grades
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <lib-pagination-controls
+        [page]="vm().assessmentsState.page?.page ?? 0"
+        [size]="vm().assessmentsState.page?.size ?? 0"
+        [totalElements]="vm().assessmentsState.page?.totalElements ?? 0"
+        [totalPages]="vm().assessmentsState.page?.totalPages ?? 0"
+        [disabled]="vm().assessmentsState.status === 'loading'"
+        (pageChange)="requestPage($event)"
+      ></lib-pagination-controls>
+    </div>
+  </lib-surface-panel>
+
+  <lib-drawer-panel
+    [open]="createDrawerOpen()"
+    title="Create assessment"
+    summary="Assessment creation is teacher-owned. The created assessment immediately becomes available for bulk grade entry."
+    (closed)="closeCreateDrawer()"
+  >
+    <lib-learning-assessment-form
+      [submitting]="vm().createAssessmentState.status === 'submitting'"
+      [errorMessage]="vm().createAssessmentState.message"
+      (submitted)="createAssessment($event)"
+      (cancelRequested)="closeCreateDrawer()"
+    ></lib-learning-assessment-form>
+  </lib-drawer-panel>
+</section>

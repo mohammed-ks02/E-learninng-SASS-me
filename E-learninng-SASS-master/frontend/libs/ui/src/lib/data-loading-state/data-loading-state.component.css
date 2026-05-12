@@ -1,0 +1,68 @@
+:host {
+  display: block;
+}
+
+.data-state {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem 1.05rem;
+  border-radius: 1rem;
+  border: 1px dashed rgba(15, 118, 110, 0.2);
+  background: rgba(15, 118, 110, 0.06);
+}
+
+.state-copy {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.state-copy strong {
+  color: #115e59;
+  font-size: 0.92rem;
+}
+
+.state-copy p {
+  margin: 0;
+  color: rgba(15, 23, 42, 0.68);
+  line-height: 1.55;
+}
+
+.skeleton-stack {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.skeleton-line {
+  height: 0.8rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(15, 118, 110, 0.1),
+    rgba(15, 118, 110, 0.22),
+    rgba(15, 118, 110, 0.1)
+  );
+  animation: shimmer 1.6s linear infinite;
+  background-size: 200% 100%;
+}
+
+.width-wide {
+  width: 72%;
+}
+
+.width-medium {
+  width: 48%;
+}
+
+.width-full {
+  width: 100%;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}

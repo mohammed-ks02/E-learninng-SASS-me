@@ -1,0 +1,67 @@
+:host {
+  display: block;
+}
+
+.activity-list {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.activity-item {
+  display: block;
+  padding: 0.95rem 1rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  text-decoration: none;
+  color: inherit;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+}
+
+.activity-item.linked:hover {
+  transform: translateY(-1px);
+  border-color: rgba(15, 118, 110, 0.18);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+}
+
+.item-copy {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.item-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.item-heading strong {
+  font-size: 0.95rem;
+  color: rgba(15, 23, 42, 0.94);
+}
+
+.item-copy p,
+.widget-footnote,
+.item-copy small {
+  margin: 0;
+}
+
+.item-copy p {
+  color: rgba(15, 23, 42, 0.76);
+  line-height: 1.45;
+}
+
+.item-copy small,
+.widget-footnote {
+  color: rgba(15, 23, 42, 0.58);
+  line-height: 1.45;
+}
+
+.widget-footnote {
+  margin-top: 0.2rem;
+  font-size: 0.88rem;
+}

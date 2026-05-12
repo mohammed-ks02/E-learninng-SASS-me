@@ -1,0 +1,33 @@
+<form class="status-form" [formGroup]="form" (ngSubmit)="submit()">
+  <label class="field">
+    <span>Lifecycle status</span>
+    <select formControlName="status">
+      @for (status of statuses; track status) {
+        <option [value]="status">{{ labelForStatus(status) }}</option>
+      }
+    </select>
+  </label>
+
+  @if (errorMessage()) {
+    <lib-panel-state-notice
+      title="Status update failed"
+      [body]="errorMessage()"
+      tone="danger"
+    />
+  }
+
+  @if (unchangedSelection()) {
+    <lib-panel-state-notice
+      title="No change selected"
+      body="Choose a different lifecycle state before submitting the update."
+      tone="warning"
+    />
+  }
+
+  <div class="action-row">
+    <button type="button" class="ghost" (click)="cancel()">Cancel</button>
+    <button type="submit" class="primary" [disabled]="submitting() || unchangedSelection()">
+      {{ submitting() ? 'Applying status...' : 'Apply status' }}
+    </button>
+  </div>
+</form>

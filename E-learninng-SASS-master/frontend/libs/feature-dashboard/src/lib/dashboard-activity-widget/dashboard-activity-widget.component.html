@@ -1,0 +1,73 @@
+<lib-surface-panel
+  [eyebrow]="eyebrow()"
+  [title]="title()"
+  [badge]="badge()"
+  [summary]="state().status === 'ready' ? state().data?.summary ?? '' : ''"
+>
+  @switch (state().status) {
+    @case ('loading') {
+      <lib-panel-state-notice
+        title="Loading widget"
+        [body]="state().message"
+        tone="accent"
+      ></lib-panel-state-notice>
+    }
+    @case ('error') {
+      <lib-panel-state-notice
+        title="Widget unavailable"
+        [body]="state().message"
+        tone="danger"
+      ></lib-panel-state-notice>
+    }
+    @case ('empty') {
+      <lib-panel-state-notice
+        title="Nothing to show"
+        [body]="state().message"
+        tone="neutral"
+      ></lib-panel-state-notice>
+    }
+    @case ('ready') {
+      <div class="activity-list">
+        @for (item of state().data?.items ?? []; track item.id) {
+          @if (hasRoute(item)) {
+            <a class="activity-item linked" [routerLink]="['/', item.routePath]">
+              <div class="item-copy">
+                <div class="item-heading">
+                  <strong>{{ item.title }}</strong>
+                  @if (item.badge) {
+                    <lib-status-badge
+                      [label]="item.badge"
+                      [tone]="item.tone ?? 'neutral'"
+                    ></lib-status-badge>
+                  }
+                </div>
+                <p>{{ item.subtitle }}</p>
+                <small>{{ item.meta }}</small>
+              </div>
+            </a>
+          } @else {
+            <article class="activity-item">
+              <div class="item-copy">
+                <div class="item-heading">
+                  <strong>{{ item.title }}</strong>
+                  @if (item.badge) {
+                    <lib-status-badge
+                      [label]="item.badge"
+                      [tone]="item.tone ?? 'neutral'"
+                    ></lib-status-badge>
+                  }
+                </div>
+                <p>{{ item.subtitle }}</p>
+                <small>{{ item.meta }}</small>
+              </div>
+            </article>
+          }
+        }
+      </div>
+
+      @if (state().data?.footnote) {
+        <p class="widget-footnote">{{ state().data?.footnote }}</p>
+      }
+    }
+  }
+</lib-surface-panel>

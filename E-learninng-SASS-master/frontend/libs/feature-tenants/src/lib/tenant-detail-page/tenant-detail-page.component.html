@@ -1,0 +1,173 @@
+<div class="detail-layout">
+  <lib-surface-panel
+    eyebrow="Operator lifecycle"
+    title="Tenant detail"
+    summary="Load one tenant by id, inspect the canonical tenant-service response, and trigger lifecycle actions without fabricating a tenant list endpoint."
+    badge="Tenant-service"
+  >
+    <form class="lookup-form" [formGroup]="lookupForm" (ngSubmit)="loadTenant()">
+      <label class="field">
+        <span>Tenant ID</span>
+        <div class="lookup-row">
+          <input formControlName="tenantId" placeholder="01ARZ3NDEKTSV4RRFFQ69G5FAV" />
+          <button type="submit" class="primary">Load tenant</button>
+          <button
+            type="button"
+            class="ghost"
+            (click)="refresh()"
+            [disabled]="!selectedTenantId()"
+          >
+            Refresh
+          </button>
+        </div>
+        @if (controlInvalid()) {
+          <small>Provide a tenant identifier before requesting detail.</small>
+        }
+      </label>
+    </form>
+
+    @if (actionNotice()) {
+      <lib-panel-state-notice
+        title="Latest operator action"
+        [body]="actionNotice()"
+        tone="success"
+      />
+    }
+
+    @switch (detailState().status) {
+      @case ('idle') {
+        <lib-panel-state-notice
+          title="Detail not loaded"
+          [body]="detailState().message"
+          tone="neutral"
+        />
+      }
+      @case ('loading') {
+        <lib-panel-state-notice
+          title="Loading tenant detail"
+          [body]="detailState().message"
+          tone="accent"
+        />
+      }
+      @case ('error') {
+        <lib-panel-state-notice
+          title="Detail unavailable"
+          [body]="detailState().message"
+          tone="danger"
+        />
+      }
+      @case ('ready') {
+        @if (currentTenant(); as tenant) {
+          <section class="tenant-record">
+            <header class="record-header">
+              <div>
+                <p class="record-eyebrow">Tenant {{ shortId(tenant.id) }}</p>
+                <h3>{{ tenant.name }}</h3>
+                <p class="record-summary">
+                  Slug <strong>{{ tenant.slug }}</strong>
+                  @if (tenant.plan) {
+                    <span> · Plan {{ tenant.plan }}</span>
+                  }
+                </p>
+              </div>
+
+              <lib-status-badge
+                [label]="labelForStatus(tenant.status)"
+                [tone]="toneForStatus(tenant.status)"
+              />
+            </header>
+
+            <dl class="detail-grid">
+              <div>
+                <dt>Tenant id</dt>
+                <dd>{{ tenant.id }}</dd>
+              </div>
+              <div>
+                <dt>Contact email</dt>
+                <dd>{{ tenant.contactEmail ?? 'Not provided' }}</dd>
+              </div>
+              <div>
+                <dt>Created</dt>
+                <dd>{{ tenant.createdAt | date: 'medium' }}</dd>
+              </div>
+              <div>
+                <dt>Updated</dt>
+                <dd>{{ tenant.updatedAt | date: 'medium' }}</dd>
+              </div>
+            </dl>
+
+            <div class="action-row">
+              <button type="button" class="ghost" (click)="requestAudit(tenant.id)">
+                Open audit search
+              </button>
+              <button type="button" class="primary" (click)="openStatusDrawer()">
+                Update status
+              </button>
+            </div>
+          </section>
+        }
+      }
+    }
+  </lib-surface-panel>
+
+  <lib-surface-panel
+    eyebrow="Operator memory"
+    title="Recent tenant activity"
+    summary="Current-session references for tenants you created, opened, or updated. This stays scoped to real operator actions because the backend does not expose a tenant list endpoint."
+    [badge]="recentTenants().length ? '' + recentTenants().length : 'Empty'"
+  >
+    @if (recentTenants().length === 0) {
+      <lib-panel-state-notice
+        title="No tenant activity yet"
+        body="Create a tenant or load a tenant id to keep quick reopen links in this workspace."
+        tone="neutral"
+      />
+    } @else {
+      <ul class="recent-list">
+        @for (recent of recentTenants(); track recent.id) {
+          <li class="recent-item">
+            <div class="recent-copy">
+              <div class="recent-head">
+                <strong>{{ recent.name }}</strong>
+                <lib-status-badge
+                  [label]="labelForStatus(recent.status)"
+                  [tone]="toneForStatus(recent.status)"
+                />
+              </div>
+              <p>{{ recent.slug }} · {{ shortId(recent.id) }}</p>
+              <p>
+                {{ describeRecentSource(recent.source) }} ·
+                {{ recent.touchedAt | date: 'medium' }}
+              </p>
+            </div>
+
+            <div class="recent-actions">
+              <button type="button" class="ghost" (click)="openRecentTenant(recent.id)">
+                Open detail
+              </button>
+              <button type="button" class="ghost" (click)="requestAudit(recent.id)">
+                Audit
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </lib-surface-panel>
+</div>
+
+<lib-drawer-panel
+  [open]="statusDrawerOpen()"
+  title="Update tenant status"
+  summary="Apply one lifecycle change through the tenant-service. ACTIVE, SUSPENDED, and ARCHIVED remain the only supported backend states."
+  closeLabel="Close status panel"
+  (closed)="closeStatusDrawer()"
+>
+  <lib-tenant-status-update-form
+    [currentStatus]="currentTenant()?.status ?? null"
+    [submitting]="statusState().status === 'submitting'"
+    [errorMessage]="statusState().status === 'error' ? statusState().message : ''"
+    (submitted)="submitStatus($event)"
+    (cancelRequested)="closeStatusDrawer()"
+  />
+</lib-drawer-panel>

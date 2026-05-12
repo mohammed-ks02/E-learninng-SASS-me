@@ -1,0 +1,98 @@
+<section class="search-page">
+  <lib-audit-filter-bar
+    [query]="vm().searchQuery"
+    [canFilterTenant]="vm().canFilterTenant"
+    [lockedTenantId]="vm().currentTenantFilter"
+    (queryChanged)="updateQuery($event)"
+  ></lib-audit-filter-bar>
+
+  <lib-surface-panel
+    eyebrow="audit-service / search"
+    title="Audit search"
+    summary="Search audit rows with actor, entity, correlation, and date filters while keeping school-web tenant-scoped and operator-web explicitly filterable."
+    badge="Results"
+  >
+    <div class="table-state-stack">
+      @if (
+        vm().searchState.status !== 'ready' ||
+        (vm().searchState.page?.content?.length ?? 0) === 0
+      ) {
+        <lib-panel-state-notice
+          [title]="noticeTitle()"
+          [body]="vm().searchState.message"
+          [tone]="noticeTone()"
+        ></lib-panel-state-notice>
+      }
+
+      @if ((vm().searchState.page?.content?.length ?? 0) > 0) {
+        <div class="table-shell">
+          <table>
+            <thead>
+              <tr>
+                <th>Occurred</th>
+                <th>Action</th>
+                <th>Entity</th>
+                <th>Actor</th>
+                <th>Context</th>
+                <th class="actions-head">Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (auditLog of vm().searchState.page?.content ?? []; track auditLog.id) {
+                <tr>
+                  <td>
+                    <span class="cell-value">{{ occurredAtLabel(auditLog) }}</span>
+                    <small>{{ auditLog.serviceName ?? 'Service unavailable' }}</small>
+                  </td>
+                  <td>
+                    <span class="cell-value">{{ actionLabel(auditLog) }}</span>
+                    <small>{{ auditLog.action }}</small>
+                  </td>
+                  <td>
+                    <span class="cell-value">{{ entityLabel(auditLog) }}</span>
+                    <small>{{ auditLog.entityType ?? 'Entity' }}</small>
+                  </td>
+                  <td>
+                    <span class="cell-value">
+                      {{ compactId(auditLog.actorId) }}
+                    </span>
+                    <lib-status-badge
+                      [label]="actorRoleLabel(auditLog)"
+                      tone="neutral"
+                    ></lib-status-badge>
+                  </td>
+                  <td>
+                    <span class="cell-value">
+                      Correlation {{ compactId(auditLog.correlationId) }}
+                    </span>
+                    <small>Tenant {{ compactId(auditLog.tenantId) }}</small>
+                    <small>IP {{ auditLog.ipAddress ?? 'Unavailable' }}</small>
+                  </td>
+                  <td class="actions-cell">
+                    <button
+                      type="button"
+                      class="primary-inline-button"
+                      (click)="openAudit(auditLog)"
+                    >
+                      Open details
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <lib-pagination-controls
+        [page]="vm().searchState.page?.page ?? 0"
+        [size]="vm().searchState.page?.size ?? 0"
+        [totalElements]="vm().searchState.page?.totalElements ?? 0"
+        [totalPages]="vm().searchState.page?.totalPages ?? 0"
+        [disabled]="vm().searchState.status === 'loading'"
+        (pageChange)="requestPage($event)"
+      ></lib-pagination-controls>
+    </div>
+  </lib-surface-panel>
+</section>

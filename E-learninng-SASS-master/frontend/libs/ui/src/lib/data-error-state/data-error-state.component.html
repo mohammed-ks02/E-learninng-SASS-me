@@ -1,0 +1,9 @@
+<div class="state-shell">
+  <lib-panel-state-notice [title]="title()" [body]="body()" tone="danger" />
+
+  @if (actionLabel()) {
+    <button type="button" class="state-button" (click)="requestAction()">
+      {{ actionLabel() }}
+    </button>
+  }
+</div>

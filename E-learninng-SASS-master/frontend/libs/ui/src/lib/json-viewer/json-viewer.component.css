@@ -1,0 +1,71 @@
+:host {
+  display: block;
+}
+
+.json-viewer {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.95rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.84);
+}
+
+.viewer-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.viewer-copy {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.viewer-eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(15, 23, 42, 0.58);
+}
+
+.viewer-copy small,
+.truncation-note {
+  color: rgba(15, 23, 42, 0.64);
+}
+
+.toggle-button {
+  padding: 0.5rem 0.8rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(15, 118, 110, 0.12);
+  color: #0f766e;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+pre {
+  margin: 0;
+  overflow: auto;
+  padding: 0.9rem;
+  border-radius: 0.9rem;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family:
+    Consolas,
+    "Courier New",
+    monospace;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.empty-copy {
+  margin: 0;
+  color: rgba(15, 23, 42, 0.68);
+  line-height: 1.55;
+}

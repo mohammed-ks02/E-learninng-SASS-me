@@ -1,0 +1,16 @@
+{
+  "name": "@frontend/api-client",
+  "version": "0.0.1",
+  "private": true,
+  "type": "commonjs",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "dependencies": {
+    "@angular/common": "~21.2.0",
+    "@angular/core": "~21.2.0",
+    "@frontend/shared-models": "0.0.1",
+    "@frontend/shared-utils": "0.0.1",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  }
+}

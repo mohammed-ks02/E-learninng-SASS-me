@@ -1,0 +1,97 @@
+.conversation-detail-page,
+.detail-stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.detail-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.detail-copy {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0f766e;
+  font-weight: 700;
+}
+
+h3 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.3rem;
+}
+
+.summary {
+  margin: 0;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.ghost-button {
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 0.8rem 1.2rem;
+  background: transparent;
+  color: #0f172a;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.message-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.message-card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+.message-head,
+.message-foot,
+.message-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.message-meta {
+  justify-content: flex-start;
+}
+
+.sender-id,
+time,
+.message-foot span {
+  color: #64748b;
+  font-size: 0.88rem;
+}
+
+.message-body {
+  margin: 0;
+  color: #0f172a;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 720px) {
+  .detail-toolbar {
+    flex-direction: column;
+  }
+}

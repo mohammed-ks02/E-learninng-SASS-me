@@ -1,0 +1,34 @@
+﻿**********************
+Début de la transcription Windows PowerShell
+Heure de début : 20260418151206
+Nom d'utilisateur : DESKTOP-JP7KUGT\ADMIN
+Utilisateur runAs :  DESKTOP-JP7KUGT\ADMIN
+Nom de la configuration : 
+Ordinateur : DESKTOP-JP7KUGT (Microsoft Windows NT 10.0.19045.0)
+Application hôte : powershell.exe -NoProfile -ExecutionPolicy Bypass -Command & {Set-Location -LiteralPath 'C:\Users\ADMIN\Desktop\E-learninng-SASS'; Start-Transcript -Path '.\\start-demo-diagnostic.txt' -Force; try { .\\scripts\\start-demo.ps1; Write-Output 'DONE'; } catch { Write-Output 'ERROR'; Write-Error $_; exit 1 } finally { Stop-Transcript } }
+ID de processus : 21500
+PSVersion: 5.1.19041.6456
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.19041.6456
+BuildVersion: 10.0.19041.6456
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcription démarrée, le fichier de sortie est .\\start-demo-diagnostic.txt
+
+Using env file C:\Users\ADMIN\Desktop\E-learninng-SASS\infra\.env
+READY postgres
+READY postgres tcp-auth 127.0.0.1:15432 user=school
+READY redis
+READY keycloak http://localhost:8080/realms/school-saas/.well-known/openid-configuration
+READY minio http://localhost:9000/minio/health/live
+PS>Erreur de terminaison () : « Le pipeline a été arrêté. »
+>> Erreur de terminaison () : « Le pipeline a été arrêté. »
+>> Erreur de terminaison () : « Le pipeline a été arrêté. »
+>> Erreur de terminaison () : « Le pipeline a été arrêté. »
+**********************
+Fin de la transcription Windows PowerShell
+Heure de fin : 20260418151244
+**********************

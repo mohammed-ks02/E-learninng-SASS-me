@@ -1,0 +1,44 @@
+<section class="workspace-page">
+  <header class="workspace-hero">
+    <div class="hero-copy">
+      <p class="eyebrow">school-web / admissions</p>
+      <h1>Admissions workflow</h1>
+      <p class="hero-summary">
+        {{ viewSummary() }}
+      </p>
+    </div>
+
+    <div class="hero-meta">
+      <lib-status-badge [label]="vm().tenantLabel" tone="accent"></lib-status-badge>
+      <lib-status-badge [label]="vm().readinessLabel" tone="neutral"></lib-status-badge>
+      <lib-status-badge
+        [label]="vm().lastUpdatedLabel"
+        tone="success"
+      ></lib-status-badge>
+      <button type="button" class="refresh-button" (click)="refresh()">
+        Refresh admissions
+      </button>
+    </div>
+  </header>
+
+  <section class="metrics-grid">
+    @for (metric of metrics(); track metric.label) {
+      <lib-stat-card
+        [label]="metric.label"
+        [value]="metric.value"
+        [note]="metric.note"
+      ></lib-stat-card>
+    }
+  </section>
+
+  @if (detailOpen()) {
+    <lib-admission-detail-page
+      (backRequested)="closeAdmission()"
+    ></lib-admission-detail-page>
+  } @else {
+    <lib-admissions-list-page
+      (queryChange)="updateQuery($event)"
+      (admissionSelected)="openAdmission($event)"
+    ></lib-admissions-list-page>
+  }
+</section>

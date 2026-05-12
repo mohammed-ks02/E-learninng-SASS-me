@@ -1,0 +1,82 @@
+<section class="dashboard-page">
+  <header class="dashboard-hero">
+    <div class="hero-copy">
+      <p class="eyebrow">school-web / live dashboard</p>
+      <h1>Tenant operations dashboard</h1>
+      <p class="hero-summary">
+        Admissions, attendance, finance, and communication are loaded through
+        their existing backend services. Each widget resolves independently so a
+        single service outage does not blank the page.
+      </p>
+    </div>
+
+    <div class="hero-meta">
+      <lib-status-badge [label]="vm().tenantLabel" tone="accent"></lib-status-badge>
+      <lib-status-badge [label]="vm().periodLabel" tone="neutral"></lib-status-badge>
+      <lib-status-badge
+        [label]="vm().lastUpdatedLabel"
+        tone="success"
+      ></lib-status-badge>
+      <button type="button" class="refresh-button" (click)="reload()">
+        Refresh dashboard
+      </button>
+    </div>
+  </header>
+
+  <section class="metrics-grid">
+    @for (metric of vm().metrics; track metric.label) {
+      <lib-stat-card
+        [label]="metric.label"
+        [value]="metric.value"
+        [note]="metric.note"
+      ></lib-stat-card>
+    }
+  </section>
+
+  <section class="dashboard-grid">
+    @if (vm().showAttendance) {
+      <lib-dashboard-attendance-widget
+        class="attendance-widget"
+        eyebrow="Today"
+        title="Attendance coverage"
+        badge="SIS"
+        [state]="vm().attendance"
+      ></lib-dashboard-attendance-widget>
+    }
+
+    @if (vm().showAdmissions) {
+      <lib-dashboard-activity-widget
+        eyebrow="Admissions"
+        title="Recent admissions"
+        badge="SIS"
+        [state]="vm().admissions"
+      ></lib-dashboard-activity-widget>
+    }
+
+    @if (vm().showPayments) {
+      <lib-dashboard-activity-widget
+        eyebrow="Finance"
+        title="Recent payments"
+        badge="Finance"
+        [state]="vm().payments"
+      ></lib-dashboard-activity-widget>
+    }
+
+    @if (vm().showNotifications) {
+      <lib-dashboard-activity-widget
+        eyebrow="Communication"
+        title="Notifications"
+        badge="Comm"
+        [state]="vm().notifications"
+      ></lib-dashboard-activity-widget>
+    }
+
+    <lib-dashboard-activity-widget
+      class="operations-widget"
+      eyebrow="Operations"
+      title="Operational handoffs"
+      badge="Cross-service"
+      [state]="vm().operations"
+    ></lib-dashboard-activity-widget>
+  </section>
+</section>

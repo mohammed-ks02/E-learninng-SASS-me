@@ -1,0 +1,63 @@
+<form class="resource-form" [formGroup]="form" (ngSubmit)="submit()">
+  @if (errorMessage()) {
+    <lib-panel-state-notice
+      title="Report-card generation failed"
+      [body]="errorMessage()"
+      tone="danger"
+    ></lib-panel-state-notice>
+  }
+
+  <p class="form-copy">
+    Report-card generation uses the existing learning-service aggregate only.
+    Student lookup stays explicit until a teacher-safe or admin-safe roster search
+    endpoint exists in the platform.
+  </p>
+
+  <label class="field-group">
+    <span>Student ID</span>
+    <input
+      type="text"
+      formControlName="studentId"
+      maxlength="26"
+      placeholder="Required student reference"
+    />
+    @if (controlInvalid('studentId')) {
+      <small>Student ID is required and must stay within 26 characters.</small>
+    }
+  </label>
+
+  <label class="field-group">
+    <span>Academic year ID</span>
+    <input
+      type="text"
+      formControlName="academicYearId"
+      maxlength="26"
+      placeholder="Required academic year reference"
+    />
+    @if (controlInvalid('academicYearId')) {
+      <small>Academic year ID is required and must stay within 26 characters.</small>
+    }
+  </label>
+
+  <label class="field-group">
+    <span>Term ID</span>
+    <input
+      type="text"
+      formControlName="termId"
+      maxlength="26"
+      placeholder="Optional term reference"
+    />
+    @if (controlInvalid('termId')) {
+      <small>Term ID must stay within 26 characters.</small>
+    }
+  </label>
+
+  <div class="form-actions">
+    <button type="button" class="secondary-button" (click)="cancel()">
+      Cancel
+    </button>
+    <button type="submit" class="primary-button" [disabled]="submitting()">
+      {{ submitting() ? 'Generating...' : 'Generate report card' }}
+    </button>
+  </div>
+</form>

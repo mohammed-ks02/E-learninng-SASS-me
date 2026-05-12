@@ -1,0 +1,42 @@
+<form class="resource-form" [formGroup]="form" (ngSubmit)="submit()">
+  @if (errorMessage()) {
+    <lib-panel-state-notice
+      title="Create request failed"
+      [body]="errorMessage()"
+      tone="danger"
+    ></lib-panel-state-notice>
+  }
+
+  <label class="field-group">
+    <span>Class name</span>
+    <input type="text" formControlName="name" maxlength="100" placeholder="Class A" />
+    @if (controlInvalid('name')) {
+      <small>Class name is required and must stay within 100 characters.</small>
+    }
+  </label>
+
+  <label class="field-group">
+    <span>Capacity</span>
+    <input type="number" min="1" formControlName="capacity" />
+    @if (controlInvalid('capacity')) {
+      <small>Capacity must be a whole number greater than zero.</small>
+    }
+  </label>
+
+  <label class="field-group">
+    <span>Room</span>
+    <input type="text" formControlName="room" maxlength="50" placeholder="Building A / 204" />
+    @if (controlInvalid('room')) {
+      <small>Room must stay within 50 characters.</small>
+    }
+  </label>
+
+  <div class="form-actions">
+    <button type="button" class="secondary-button" (click)="cancel()">
+      Cancel
+    </button>
+    <button type="submit" class="primary-button" [disabled]="submitting()">
+      {{ submitting() ? 'Creating...' : 'Create class' }}
+    </button>
+  </div>
+</form>

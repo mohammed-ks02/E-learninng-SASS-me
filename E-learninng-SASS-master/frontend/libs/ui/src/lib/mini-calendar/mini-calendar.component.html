@@ -1,0 +1,35 @@
+<section class="mini-calendar" [attr.aria-label]="title()">
+  <header class="calendar-header">
+    <p class="calendar-eyebrow">{{ title() }}</p>
+    <strong>{{ monthLabel() }}</strong>
+  </header>
+
+  <div class="calendar-grid weekday-grid" aria-hidden="true">
+    @for (weekday of weekdayLabels(); track weekday) {
+      <span>{{ weekday }}</span>
+    }
+  </div>
+
+  <div class="calendar-grid day-grid">
+    @for (day of dayCells(); track day.isoDate) {
+      <button
+        type="button"
+        class="day-cell"
+        [ngClass]="[
+          day.inVisibleMonth ? 'in-month' : 'out-month',
+          day.isToday ? 'is-today' : '',
+          day.isSelected ? 'is-selected' : '',
+          day.entry ? 'has-entry tone-' + (day.entry.tone ?? 'accent') : '',
+        ]"
+        [attr.aria-pressed]="day.isSelected"
+        [attr.aria-label]="day.entry?.label ? day.isoDate + ' ' + day.entry?.label : day.isoDate"
+        (click)="selectDate(day.isoDate)"
+      >
+        <span class="day-number">{{ day.dayOfMonth }}</span>
+        @if (day.entry?.label) {
+          <small>{{ day.entry?.label }}</small>
+        }
+      </button>
+    }
+  </div>
+</section>
